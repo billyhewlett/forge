@@ -1,0 +1,306 @@
+diff --git a/forge-gui/res/cardsfolder/a/adeline_resplendent_cathar.txt b/forge-gui/res/cardsfolder/a/adeline_resplendent_cathar.txt
+index 8d8c9af2793..13057982fca 100644
+--- a/forge-gui/res/cardsfolder/a/adeline_resplendent_cathar.txt
++++ b/forge-gui/res/cardsfolder/a/adeline_resplendent_cathar.txt
+@@ -9,4 +9,5 @@ T:Mode$ AttackersDeclared | AttackingPlayer$ You | Execute$ DBRepeat | TriggerZo
+ SVar:DBRepeat:DB$ RepeatEach | RepeatPlayers$ Opponent | ChangeZoneTable$ True | RepeatSubAbility$ DBToken
+ SVar:DBToken:DB$ Token | TokenScript$ w_1_1_human | TokenTapped$ True | TokenAttacking$ RememberedPlayer & Valid Planeswalker.ControlledBy Remembered | TokenOwner$ You
+ DeckHas:Ability$Token
++DeckHints:Name$Ocelot Pride|Forth Eorlingas!|Ajani, Nacatl Pariah|Sanguine Evangelist|Luminarch Aspirant
+ Oracle:Vigilance\nAdeline, Resplendent Cathar's power is equal to the number of creatures you control.\nWhenever you attack, for each opponent, create a 1/1 white Human creature token that's tapped and attacking that player or a planeswalker they control.
+diff --git a/forge-gui/res/cardsfolder/a/ajani_nacatl_pariah_ajani_nacatl_avenger.txt b/forge-gui/res/cardsfolder/a/ajani_nacatl_pariah_ajani_nacatl_avenger.txt
+index e3b422500f0..e4a36ac9967 100644
+--- a/forge-gui/res/cardsfolder/a/ajani_nacatl_pariah_ajani_nacatl_avenger.txt
++++ b/forge-gui/res/cardsfolder/a/ajani_nacatl_pariah_ajani_nacatl_avenger.txt
+@@ -9,6 +9,7 @@ SVar:TrigExile:DB$ ChangeZone | Origin$ Battlefield | Destination$ Exile | Remem
+ SVar:DBReturn:DB$ ChangeZone | Defined$ Remembered | Origin$ Exile | Destination$ Battlefield | Transformed$ True | SubAbility$ DBCleanup
+ SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+ DeckHas:Ability$Sacrifice|Token
++DeckHints:Name$Ocelot Pride|Forth Eorlingas!|Sanguine Evangelist|Adeline, Resplendent Cathar|Luminarch Aspirant
+ AlternateMode:DoubleFaced
+ Oracle:When Ajani, Nacatl Pariah enters, create a 2/1 white Cat Warrior creature token.\nWhenever one or more other Cats you control die, you may exile Ajani, then return him to the battlefield transformed under his owner's control.
+ 
+diff --git a/forge-gui/res/cardsfolder/a/animate_dead.txt b/forge-gui/res/cardsfolder/a/animate_dead.txt
+index 884f653dc7b..08d2152d00f 100644
+--- a/forge-gui/res/cardsfolder/a/animate_dead.txt
++++ b/forge-gui/res/cardsfolder/a/animate_dead.txt
+@@ -14,5 +14,5 @@ T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.S
+ SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+ S:Mode$ Continuous | Affected$ Creature.EnchantedBy | AddPower$ -1 | Description$ Enchanted creature gets -1/-0.
+ DeckHas:Ability$Graveyard
+-DeckHints:Ability$Mill|Discard & Keyword$Dredge
++DeckHints:Name$Entomb|Reanimate|Necromancy|Recurring Nightmare|Archon of Cruelty|Atraxa, Grand Unifier & Ability$Mill|Discard & Keyword$Dredge
+ Oracle:Enchant creature card in a graveyard\nWhen Animate Dead enters, if it's on the battlefield, it loses "enchant creature card in a graveyard" and gains "enchant creature put onto the battlefield with Animate Dead." Return enchanted creature card to the battlefield under your control and attach Animate Dead to it. When Animate Dead leaves the battlefield, that creature's controller sacrifices it.\nEnchanted creature gets -1/-0.
+diff --git a/forge-gui/res/cardsfolder/b/blightsteel_colossus.txt b/forge-gui/res/cardsfolder/b/blightsteel_colossus.txt
+index 509ed8b1433..f3a391390b3 100644
+--- a/forge-gui/res/cardsfolder/b/blightsteel_colossus.txt
++++ b/forge-gui/res/cardsfolder/b/blightsteel_colossus.txt
+@@ -7,4 +7,5 @@ K:Infect
+ K:Indestructible
+ R:Event$ Moved | Destination$ Graveyard | ValidCard$ Card.Self | ReplaceWith$ DBShuffle | Description$ If CARDNAME would be put into a graveyard from anywhere, reveal CARDNAME and shuffle it into its owner's library instead.
+ SVar:DBShuffle:DB$ ChangeZone | Hidden$ True | Origin$ All | Destination$ Library | Defined$ ReplacedCard | Reveal$ True | Shuffle$ True
++DeckHints:Name$Tinker|Goblin Welder|Animate Dead|Reanimate|Necromancy|Recurring Nightmare|Through the Breach|Sneak Attack
+ Oracle:Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.
+diff --git a/forge-gui/res/cardsfolder/b/bolass_citadel.txt b/forge-gui/res/cardsfolder/b/bolass_citadel.txt
+index 4461f06a0b9..b4b42306ec0 100644
+--- a/forge-gui/res/cardsfolder/b/bolass_citadel.txt
++++ b/forge-gui/res/cardsfolder/b/bolass_citadel.txt
+@@ -4,4 +4,5 @@ Types:Legendary Artifact
+ S:Mode$ Continuous | Affected$ Card.TopLibrary+YouCtrl | AffectedZone$ Library | MayLookAt$ You | Description$ You may look at the top card of your library any time.
+ S:Mode$ Continuous | Affected$ Card.TopLibrary+YouCtrl | AffectedZone$ Library | MayPlay$ True | MayPlayAltManaCost$ PayLife<ConvertedManaCost> | Description$ You may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.
+ A:AB$ LoseLife | Cost$ T Sac<10/Permanent.nonLand/nonland permanent> | Defined$ Player.Opponent | LifeAmount$ 10 | SpellDescription$ Each opponent loses 10 life.
++DeckHints:Name$Yawgmoth's Will|Tendrils of Agony|Lion's Eye Diamond|Dark Ritual
+ Oracle:You may look at the top card of your library any time.\nYou may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.\n{T}, Sacrifice ten nonland permanents: Each opponent loses 10 life.
+diff --git a/forge-gui/res/cardsfolder/e/echo_of_eons.txt b/forge-gui/res/cardsfolder/e/echo_of_eons.txt
+index 5a0f3f543a0..8a6c5ea4086 100644
+--- a/forge-gui/res/cardsfolder/e/echo_of_eons.txt
++++ b/forge-gui/res/cardsfolder/e/echo_of_eons.txt
+@@ -4,4 +4,5 @@ Types:Sorcery
+ A:SP$ ChangeZoneAll | ChangeType$ Card | Origin$ Hand,Graveyard | Destination$ Library | Shuffle$ True | SubAbility$ DBDraw | UseAllOriginZones$ True | AILogic$ Timetwister | SpellDescription$ Each player shuffles their graveyard and hand into their library, then draws seven cards.
+ SVar:DBDraw:DB$ Draw | NumCards$ 7 | Defined$ Player
+ K:Flashback:2 U
++DeckHints:Name$Wheel of Fortune|Timetwister|Hullbreacher|Oracle of the Alpha
+ Oracle:Each player shuffles their hand and graveyard into their library, then draws seven cards.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)
+diff --git a/forge-gui/res/cardsfolder/e/entomb.txt b/forge-gui/res/cardsfolder/e/entomb.txt
+index c97b2d1b2e4..06b9117c631 100644
+--- a/forge-gui/res/cardsfolder/e/entomb.txt
++++ b/forge-gui/res/cardsfolder/e/entomb.txt
+@@ -2,4 +2,5 @@ Name:Entomb
+ ManaCost:B
+ Types:Instant
+ A:SP$ ChangeZone | Origin$ Library | Destination$ Graveyard | ChangeType$ Card | ChangeNum$ 1 | Mandatory$ True | AILogic$ Entomb | SpellDescription$ Search your library for a card, put that card into your graveyard, then shuffle.
++DeckHints:Name$Animate Dead|Reanimate|Necromancy|Recurring Nightmare|Archon of Cruelty|Atraxa, Grand Unifier|Blightsteel Colossus
+ Oracle:Search your library for a card, put that card into your graveyard, then shuffle.
+diff --git a/forge-gui/res/cardsfolder/f/fastbond.txt b/forge-gui/res/cardsfolder/f/fastbond.txt
+index 8fec514e090..35ed062e1c6 100644
+--- a/forge-gui/res/cardsfolder/f/fastbond.txt
++++ b/forge-gui/res/cardsfolder/f/fastbond.txt
+@@ -5,4 +5,5 @@ S:Mode$ Continuous | Affected$ You | AdjustLandPlays$ Unlimited | Description$ Y
+ T:Mode$ LandPlayed | ValidCard$ Land.YouCtrl | NotFirstLand$ True | Execute$ DBPain | TriggerZones$ Battlefield | TriggerDescription$ Whenever you play a land, if it wasn't the first land you played this turn, CARDNAME deals 1 damage to you.
+ SVar:DBPain:DB$ DealDamage | NumDmg$ 1 | Defined$ You
+ SVar:NonStackingEffect:True
++DeckHints:Name$Titania, Protector of Argoth|Zuran Orb|Wrenn and Six|Wasteland|Strip Mine|Sylvan Safekeeper
+ Oracle:You may play any number of lands on each of your turns.\nWhenever you play a land, if it wasn't the first land you played this turn, Fastbond deals 1 damage to you.
+diff --git a/forge-gui/res/cardsfolder/f/forth_eorlingas.txt b/forge-gui/res/cardsfolder/f/forth_eorlingas.txt
+index d0257e15dd3..cf49750013b 100644
+--- a/forge-gui/res/cardsfolder/f/forth_eorlingas.txt
++++ b/forge-gui/res/cardsfolder/f/forth_eorlingas.txt
+@@ -7,4 +7,5 @@ SVar:TrigDamage:Mode$ DamageAll | ValidSource$ Creature.YouCtrl | ValidTarget$ P
+ SVar:TrigMonarch:DB$ BecomeMonarch
+ SVar:X:Count$xPaid
+ DeckHas:Ability$Token & Type$Human|Knight
++DeckHints:Name$Ocelot Pride|Ajani, Nacatl Pariah|Sanguine Evangelist|Adeline, Resplendent Cathar|Luminarch Aspirant
+ Oracle:Create X 2/2 red Human Knight creature tokens with trample and haste.\nWhenever one or more creatures you control deal combat damage to one or more players this turn, you become the monarch.
+diff --git a/forge-gui/res/cardsfolder/g/goblin_welder.txt b/forge-gui/res/cardsfolder/g/goblin_welder.txt
+index 04954a4e0f1..fe545b81489 100644
+--- a/forge-gui/res/cardsfolder/g/goblin_welder.txt
++++ b/forge-gui/res/cardsfolder/g/goblin_welder.txt
+@@ -13,4 +13,5 @@ SVar:CheckRemem:Remembered$Valid Artifact.sharesControllerWith Imprinted
+ SVar:CheckImprint:Imprinted$Valid Artifact.sharesControllerWith Remembered
+ AI:RemoveDeck:All
+ AI:RemoveDeck:Random
++DeckHints:Name$Tinker|Urza, Lord High Artificer|Blightsteel Colossus|Kaldra Compleat|Portal to Phyrexia
+ Oracle:{T}: Choose target artifact a player controls and target artifact card in that player's graveyard. If both targets are still legal as this ability resolves, that player simultaneously sacrifices the artifact and returns the artifact card to the battlefield.
+diff --git a/forge-gui/res/cardsfolder/h/hullbreacher.txt b/forge-gui/res/cardsfolder/h/hullbreacher.txt
+index 4af538a650a..2a219bb675a 100644
+--- a/forge-gui/res/cardsfolder/h/hullbreacher.txt
++++ b/forge-gui/res/cardsfolder/h/hullbreacher.txt
+@@ -6,4 +6,5 @@ K:Flash
+ R:Event$ Draw | ActiveZones$ Battlefield | ValidPlayer$ Opponent | ReplaceWith$ RepTreasure | NotFirstCardInDrawStep$ True | Description$ If an opponent would draw a card except the first one they draw in each of their draw steps, instead you create a Treasure token. (It's an artifact with "{T}, Sacrifice this token: Add one mana of any color.")
+ SVar:RepTreasure:DB$ Token | TokenScript$ c_a_treasure_sac
+ DeckHas:Ability$Token
++DeckHints:Name$Wheel of Fortune|Echo of Eons|Timetwister|Oracle of the Alpha
+ Oracle:Flash\nIf an opponent would draw a card except the first one they draw in each of their draw steps, instead you create a Treasure token. (It's an artifact with "{T}, Sacrifice this token: Add one mana of any color.")
+diff --git a/forge-gui/res/cardsfolder/k/kaldra_compleat.txt b/forge-gui/res/cardsfolder/k/kaldra_compleat.txt
+index f638039f737..016c27b2887 100644
+--- a/forge-gui/res/cardsfolder/k/kaldra_compleat.txt
++++ b/forge-gui/res/cardsfolder/k/kaldra_compleat.txt
+@@ -7,4 +7,5 @@ S:Mode$ Continuous | Affected$ Creature.EquippedBy | AddPower$ 5 | AddToughness$
+ SVar:TrigDamageDone:Mode$ DamageDone | CombatDamage$ True | ValidSource$ Card.Self | ValidTarget$ Creature | Execute$ TrigChangeZone | TriggerDescription$ Whenever this creature deals combat damage to a creature, exile that creature.
+ SVar:TrigChangeZone:DB$ ChangeZone | Defined$ TriggeredTarget | Origin$ Battlefield | Destination$ Exile
+ K:Equip:7
++DeckHints:Name$Tinker|Goblin Welder|Stoneforge Mystic|Animate Dead|Reanimate|Through the Breach|Sneak Attack
+ Oracle:Living weapon\nIndestructible\nEquipped creature gets +5/+5 and has first strike, trample, indestructible, haste, and "Whenever this creature deals combat damage to a creature, exile that creature."\nEquip {7}
+diff --git a/forge-gui/res/cardsfolder/l/lions_eye_diamond.txt b/forge-gui/res/cardsfolder/l/lions_eye_diamond.txt
+index f0d836e7b0c..e01dab35597 100644
+--- a/forge-gui/res/cardsfolder/l/lions_eye_diamond.txt
++++ b/forge-gui/res/cardsfolder/l/lions_eye_diamond.txt
+@@ -3,4 +3,5 @@ ManaCost:0
+ Types:Artifact
+ A:AB$ Mana | Cost$ Sac<1/CARDNAME> Discard<0/Hand> | Produced$ Any | Amount$ 3 | InstantSpeed$ True | SpellDescription$ Add three mana of any one color. Activate only as an instant.
+ AI:RemoveDeck:All
++DeckHints:Name$Yawgmoth's Will|Tendrils of Agony|Bolas's Citadel|Dark Ritual
+ Oracle:Discard your hand, Sacrifice Lion's Eye Diamond: Add three mana of any one color. Activate only as an instant.
+diff --git a/forge-gui/res/cardsfolder/l/luminarch_aspirant.txt b/forge-gui/res/cardsfolder/l/luminarch_aspirant.txt
+index a63242dda02..c6b5a8b5908 100644
+--- a/forge-gui/res/cardsfolder/l/luminarch_aspirant.txt
++++ b/forge-gui/res/cardsfolder/l/luminarch_aspirant.txt
+@@ -6,4 +6,5 @@ T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefiel
+ SVar:TrigPutCounter:DB$ PutCounter | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | CounterType$ P1P1 | CounterNum$ 1
+ SVar:PlayMain1:ALWAYS
+ DeckHas:Ability$Counters
++DeckHints:Name$Ocelot Pride|Forth Eorlingas!|Ajani, Nacatl Pariah|Sanguine Evangelist|Adeline, Resplendent Cathar
+ Oracle:At the beginning of combat on your turn, put a +1/+1 counter on target creature you control.
+diff --git a/forge-gui/res/cardsfolder/n/necromancy.txt b/forge-gui/res/cardsfolder/n/necromancy.txt
+index d8b63f77ef1..c58d5a87186 100644
+--- a/forge-gui/res/cardsfolder/n/necromancy.txt
++++ b/forge-gui/res/cardsfolder/n/necromancy.txt
+@@ -12,4 +12,5 @@ T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Any | ValidCard$ Card.S
+ SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+ SVar:NeedsToPlayVar:Y GE1
+ SVar:Y:Count$ValidGraveyard Creature.YouOwn
++DeckHints:Name$Entomb|Animate Dead|Reanimate|Recurring Nightmare|Archon of Cruelty|Atraxa, Grand Unifier
+ Oracle:You may cast Necromancy as though it had flash. If you cast it any time a sorcery couldn't have been cast, the controller of the permanent it becomes sacrifices it at the beginning of the next cleanup step.\nWhen Necromancy enters, if it's on the battlefield, it becomes an Aura with "enchant creature put onto the battlefield with Necromancy." Put target creature card from a graveyard onto the battlefield under your control and attach Necromancy to it. When Necromancy leaves the battlefield, that creature's controller sacrifices it.
+diff --git a/forge-gui/res/cardsfolder/o/ocelot_pride.txt b/forge-gui/res/cardsfolder/o/ocelot_pride.txt
+index da8f18a68bf..d2e49d20567 100644
+--- a/forge-gui/res/cardsfolder/o/ocelot_pride.txt
++++ b/forge-gui/res/cardsfolder/o/ocelot_pride.txt
+@@ -10,5 +10,5 @@ SVar:TrigToken:DB$ Token | TokenScript$ w_1_1_cat | TokenOwner$ You | SubAbility
+ SVar:DBMassTokens:DB$ CopyPermanent | Condition$ Blessing | Defined$ Valid Card.token+YouCtrl+ThisTurnEntered
+ SVar:YouLifeGained:Count$LifeYouGainedThisTurn
+ DeckHas:Ability$LifeGain|Token
+-DeckHints:Ability$Token
++DeckHints:Name$Forth Eorlingas!|Ajani, Nacatl Pariah|Sanguine Evangelist|Adeline, Resplendent Cathar|Luminarch Aspirant & Ability$Token
+ Oracle:First strike, lifelink\nAscend\nAt the beginning of your end step, if you gained life this turn, create a 1/1 white Cat creature token. Then if you have the city's blessing, for each token you control that entered this turn, create a token that's a copy of it.
+diff --git a/forge-gui/res/cardsfolder/o/oracle_of_the_alpha.txt b/forge-gui/res/cardsfolder/o/oracle_of_the_alpha.txt
+index 94df19307b2..fb83cae655d 100644
+--- a/forge-gui/res/cardsfolder/o/oracle_of_the_alpha.txt
++++ b/forge-gui/res/cardsfolder/o/oracle_of_the_alpha.txt
+@@ -9,4 +9,5 @@ T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ DBScry | TriggerZones$ Battlef
+ SVar:DBScry:DB$ Scry
+ SVar:HasAttackEffect:TRUE
+ DeckHas:Type$Artifact|Instant|Sorcery & Ability$Sacrifice
++DeckHints:Name$Wheel of Fortune|Echo of Eons|Timetwister|Hullbreacher
+ Oracle:Flying\nWhen Oracle of the Alpha enters, conjure the Power Nine into your library, then shuffle.\nWhenever Oracle of the Alpha attacks, scry 1.
+diff --git a/forge-gui/res/cardsfolder/r/reanimate.txt b/forge-gui/res/cardsfolder/r/reanimate.txt
+index 599ad3ff993..a53264f491f 100644
+--- a/forge-gui/res/cardsfolder/r/reanimate.txt
++++ b/forge-gui/res/cardsfolder/r/reanimate.txt
+@@ -5,4 +5,5 @@ A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | GainControl$ T
+ SVar:DBLoseLifeYou:DB$ LoseLife | Defined$ You | LifeAmount$ X | SubAbility$ DBCleanup
+ SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+ SVar:X:RememberedLKI$CardManaCost
++DeckHints:Name$Entomb|Animate Dead|Necromancy|Recurring Nightmare|Archon of Cruelty|Atraxa, Grand Unifier
+ Oracle:Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to its mana value.
+diff --git a/forge-gui/res/cardsfolder/r/recurring_nightmare.txt b/forge-gui/res/cardsfolder/r/recurring_nightmare.txt
+index a0878113148..4fe54efa185 100644
+--- a/forge-gui/res/cardsfolder/r/recurring_nightmare.txt
++++ b/forge-gui/res/cardsfolder/r/recurring_nightmare.txt
+@@ -3,4 +3,5 @@ ManaCost:2 B
+ Types:Enchantment
+ A:AB$ ChangeZone | Cost$ Sac<1/Creature> Return<1/CARDNAME> | TgtPrompt$ Choose target creature card in your graveyard | ValidTgts$ Creature.YouCtrl | Origin$ Graveyard | Destination$ Battlefield | SorcerySpeed$ True | AILogic$ SacAndRetFromGrave | SpellDescription$ Return target creature card from your graveyard to the battlefield. Activate only as a sorcery.
+ SVar:AIPreference:SacCost$Creature
++DeckHints:Name$Entomb|Animate Dead|Reanimate|Necromancy|Archon of Cruelty|Atraxa, Grand Unifier
+ Oracle:Sacrifice a creature, Return Recurring Nightmare to its owner's hand: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery.
+diff --git a/forge-gui/res/cardsfolder/s/sanguine_evangelist.txt b/forge-gui/res/cardsfolder/s/sanguine_evangelist.txt
+index 8ae2c669baa..9717105864b 100644
+--- a/forge-gui/res/cardsfolder/s/sanguine_evangelist.txt
++++ b/forge-gui/res/cardsfolder/s/sanguine_evangelist.txt
+@@ -7,4 +7,5 @@ T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.S
+ T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Card.Self | Execute$ TrigToken | Secondary$ True | TriggerDescription$ When CARDNAME enters or dies, create a 1/1 black Bat creature token with flying.
+ SVar:TrigToken:DB$ Token | TokenScript$ b_1_1_bat_flying | TokenOwner$ TriggeredCardController
+ DeckHas:Ability$Token & Type$Bat
++DeckHints:Name$Ocelot Pride|Forth Eorlingas!|Ajani, Nacatl Pariah|Adeline, Resplendent Cathar|Luminarch Aspirant
+ Oracle:Battle cry (Whenever this creature attacks, each other attacking creature gets +1/+0 until end of turn.)\nWhen Sanguine Evangelist enters or dies, create a 1/1 black Bat creature token with flying.
+diff --git a/forge-gui/res/cardsfolder/t/tendrils_of_agony.txt b/forge-gui/res/cardsfolder/t/tendrils_of_agony.txt
+index b7ab387ef40..ac8a984db21 100644
+--- a/forge-gui/res/cardsfolder/t/tendrils_of_agony.txt
++++ b/forge-gui/res/cardsfolder/t/tendrils_of_agony.txt
+@@ -4,4 +4,5 @@ Types:Sorcery
+ K:Storm
+ A:SP$ LoseLife | ValidTgts$ Player | LifeAmount$ 2 | SubAbility$ DBGainLife | SpellDescription$ Target player loses 2 life and you gain 2 life.
+ SVar:DBGainLife:DB$ GainLife | Defined$ You | LifeAmount$ 2
++DeckHints:Name$Yawgmoth's Will|Bolas's Citadel|Lion's Eye Diamond|Dark Ritual
+ Oracle:Target player loses 2 life and you gain 2 life.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)
+diff --git a/forge-gui/res/cardsfolder/t/timetwister.txt b/forge-gui/res/cardsfolder/t/timetwister.txt
+index b9bb4f80feb..6f298aeec87 100644
+--- a/forge-gui/res/cardsfolder/t/timetwister.txt
++++ b/forge-gui/res/cardsfolder/t/timetwister.txt
+@@ -3,4 +3,5 @@ ManaCost:2 U
+ Types:Sorcery
+ A:SP$ ChangeZoneAll | ChangeType$ Card | Origin$ Hand,Graveyard | Destination$ Library | Shuffle$ True | SubAbility$ DBDraw | UseAllOriginZones$ True | AILogic$ Timetwister | SpellDescription$ Each player shuffles their graveyard and hand into their library, then draws seven cards.
+ SVar:DBDraw:DB$ Draw | NumCards$ 7 | Defined$ Player
++DeckHints:Name$Wheel of Fortune|Echo of Eons|Hullbreacher|Oracle of the Alpha
+ Oracle:Each player shuffles their hand and graveyard into their library, then draws seven cards. (Then put Timetwister into its owner's graveyard.)
+diff --git a/forge-gui/res/cardsfolder/t/tinker.txt b/forge-gui/res/cardsfolder/t/tinker.txt
+index c521cec5abc..d76f9fe628f 100644
+--- a/forge-gui/res/cardsfolder/t/tinker.txt
++++ b/forge-gui/res/cardsfolder/t/tinker.txt
+@@ -3,5 +3,6 @@ ManaCost:2 U
+ Types:Sorcery
+ A:SP$ ChangeZone | Cost$ 2 U Sac<1/Artifact> | Origin$ Library | Destination$ Battlefield | ChangeType$ Artifact | ChangeNum$ 1 | SpellDescription$ Search your library for an artifact card, put that card onto the battlefield, then shuffle.
+ AI:RemoveDeck:Random
++DeckHints:Name$Goblin Welder|Urza, Lord High Artificer|Blightsteel Colossus|Kaldra Compleat|Portal to Phyrexia
+ SVar:AIPreference:SacCost$Artifact.token,Artifact.cmcEQ0+nonLegendary+!namedMox Pearl+!namedMox Sapphire+!namedMox Ruby+!namedMox Emerald+!namedMox Jet+!namedBlack Lotus+!namedLotus Petal,Artifact.cmcEQ1,Artifact.cmcEQ2,Artifact.cmcEQ3
+ Oracle:As an additional cost to cast this spell, sacrifice an artifact.\nSearch your library for an artifact card, put that card onto the battlefield, then shuffle.
+diff --git a/forge-gui/res/cardsfolder/t/titania_protector_of_argoth.txt b/forge-gui/res/cardsfolder/t/titania_protector_of_argoth.txt
+index d5b0ee63414..fac366b41a3 100644
+--- a/forge-gui/res/cardsfolder/t/titania_protector_of_argoth.txt
++++ b/forge-gui/res/cardsfolder/t/titania_protector_of_argoth.txt
+@@ -6,4 +6,5 @@ T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.S
+ SVar:TrigChangeZone:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Land.YouCtrl
+ T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Land.YouCtrl | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever a land you control is put into a graveyard from the battlefield, create a 5/3 green Elemental creature token.
+ SVar:TrigToken:DB$ Token | TokenScript$ g_5_3_elemental | TokenOwner$ You
++DeckHints:Name$Fastbond|Zuran Orb|Wrenn and Six|Wasteland|Strip Mine|Sylvan Safekeeper
+ Oracle:When Titania, Protector of Argoth enters, return target land card from your graveyard to the battlefield.\nWhenever a land you control is put into a graveyard from the battlefield, create a 5/3 green Elemental creature token.
+diff --git a/forge-gui/res/cardsfolder/u/urza_lord_high_artificer.txt b/forge-gui/res/cardsfolder/u/urza_lord_high_artificer.txt
+index a7716d0cd48..9e44467fb10 100644
+--- a/forge-gui/res/cardsfolder/u/urza_lord_high_artificer.txt
++++ b/forge-gui/res/cardsfolder/u/urza_lord_high_artificer.txt
+@@ -11,5 +11,5 @@ SVar:DBEffect:DB$ Effect | RememberObjects$ RememberedCard | StaticAbilities$ DB
+ SVar:DBPlay:Mode$ Continuous | MayPlay$ True | MayPlayWithoutManaCost$ True | Affected$ Card.IsRemembered | AffectedZone$ Exile | Description$ You may play the exiled card without paying its mana cost.
+ SVar:DBCleanup:DB$ Cleanup | ClearRemembered$ True
+ DeckHas:Ability$Token
+-DeckHints:Type$Artifact
++DeckHints:Name$Tinker|Goblin Welder|Blightsteel Colossus|Kaldra Compleat|Portal to Phyrexia|Mishra's Workshop & Type$Artifact
+ Oracle:When Urza, Lord High Artificer enters, create a 0/0 colorless Construct artifact creature token with "This token gets +1/+1 for each artifact you control."\nTap an untapped artifact you control: Add {U}.\n{5}: Shuffle your library, then exile the top card. Until end of turn, you may play that card without paying its mana cost.
+diff --git a/forge-gui/res/cardsfolder/w/wasteland.txt b/forge-gui/res/cardsfolder/w/wasteland.txt
+index 7557c3eb458..d3f339b0196 100644
+--- a/forge-gui/res/cardsfolder/w/wasteland.txt
++++ b/forge-gui/res/cardsfolder/w/wasteland.txt
+@@ -3,4 +3,5 @@ ManaCost:no cost
+ Types:Land
+ A:AB$ Mana | Cost$ T | Produced$ C | SpellDescription$ Add {C}.
+ A:AB$ Destroy | ValidTgts$ Land.nonBasic | TgtPrompt$ Select target nonbasic land. | Cost$ T Sac<1/CARDNAME> | SpellDescription$ Destroy target nonbasic land.
++DeckHints:Name$Fastbond|Titania, Protector of Argoth|Strip Mine
+ Oracle:{T}: Add {C}.\n{T}, Sacrifice Wasteland: Destroy target nonbasic land.
+diff --git a/forge-gui/res/cardsfolder/w/wheel_of_fortune.txt b/forge-gui/res/cardsfolder/w/wheel_of_fortune.txt
+index dda2fa73ceb..e248772212c 100644
+--- a/forge-gui/res/cardsfolder/w/wheel_of_fortune.txt
++++ b/forge-gui/res/cardsfolder/w/wheel_of_fortune.txt
+@@ -5,4 +5,5 @@ A:SP$ Discard | Mode$ Hand | Defined$ Player | SubAbility$ DBEachDraw | SpellDes
+ SVar:DBEachDraw:DB$ Draw | Defined$ Player | NumCards$ 7
+ SVar:NeedsToPlayVar:Y LE2
+ SVar:Y:Count$ValidHand Card.YouOwn+!namedWheel of Fortune
++DeckHints:Name$Echo of Eons|Timetwister|Hullbreacher|Oracle of the Alpha
+ Oracle:Each player discards their hand, then draws seven cards.
+diff --git a/forge-gui/res/cardsfolder/w/wrenn_and_six.txt b/forge-gui/res/cardsfolder/w/wrenn_and_six.txt
+index 3023cd54ff1..46f069d901a 100644
+--- a/forge-gui/res/cardsfolder/w/wrenn_and_six.txt
++++ b/forge-gui/res/cardsfolder/w/wrenn_and_six.txt
+@@ -7,4 +7,5 @@ A:AB$ DealDamage | Cost$ SubCounter<1/LOYALTY> | Planeswalker$ True | NumDmg$ 1
+ A:AB$ Effect | Cost$ SubCounter<7/LOYALTY> | Name$ Emblem — Wrenn and Six | Image$ emblem_wrenn_and_six | StaticAbilities$ STWrenn | Planeswalker$ True | Ultimate$ True | Stackable$ False | Duration$ Permanent | AILogic$ Always | SpellDescription$ You get an emblem with "Instant and sorcery cards in your graveyard have retrace." (You may cast instant and sorcery cards from your graveyard by discarding a land card in addition to paying their other costs.)
+ SVar:STWrenn:Mode$ Continuous | AffectedZone$ Graveyard | Affected$ Instant.YouOwn,Sorcery.YouOwn | AddKeyword$ Retrace | Description$ You get an emblem with "Instant and sorcery cards in your graveyard have retrace." (You may cast instant and sorcery cards from your graveyard by discarding a land card in addition to paying their other costs.)
+ DeckHas:Ability$Token
++DeckHints:Name$Fastbond|Titania, Protector of Argoth|Wasteland|Strip Mine|Zuran Orb
+ Oracle:[+1]: Return up to one target land card from your graveyard to your hand.\n[-1]: Wrenn and Six deals 1 damage to any target.\n[-7]: You get an emblem with "Instant and sorcery cards in your graveyard have retrace." (You may cast instant and sorcery cards from your graveyard by discarding a land card in addition to paying their other costs.)
+diff --git a/forge-gui/res/cardsfolder/y/yawgmoths_will.txt b/forge-gui/res/cardsfolder/y/yawgmoths_will.txt
+index 77cfd83f6be..46ba21dcfc5 100644
+--- a/forge-gui/res/cardsfolder/y/yawgmoths_will.txt
++++ b/forge-gui/res/cardsfolder/y/yawgmoths_will.txt
+@@ -6,4 +6,5 @@ SVar:STPlay:Mode$ Continuous | Affected$ Card.YouCtrl | AffectedZone$ Graveyard
+ SVar:GraveToExile:Event$ Moved | ActiveZones$ Command | Destination$ Graveyard | ValidCard$ Card.!token+YouOwn | ReplaceWith$ Exile | Description$ If a card would be put into your graveyard from anywhere, exile it instead.
+ SVar:Exile:DB$ ChangeZone | Hidden$ True | Origin$ All | Destination$ Exile | Defined$ ReplacedCard
+ SVar:PlayMain1:ALWAYS
++DeckHints:Name$Tendrils of Agony|Bolas's Citadel|Lion's Eye Diamond|Dark Ritual
+ Oracle:Until end of turn, you may play lands and cast spells from your graveyard.\nIf a card would be put into your graveyard from anywhere this turn, exile that card instead.
+diff --git a/forge-gui/res/cardsfolder/z/zuran_orb.txt b/forge-gui/res/cardsfolder/z/zuran_orb.txt
+index 8d40776dbc4..26c7a0c79f0 100644
+--- a/forge-gui/res/cardsfolder/z/zuran_orb.txt
++++ b/forge-gui/res/cardsfolder/z/zuran_orb.txt
+@@ -3,4 +3,5 @@ ManaCost:0
+ Types:Artifact
+ A:AB$ GainLife | Cost$ Sac<1/Land> | LifeAmount$ 2 | AILogic$ CriticalOnly | SpellDescription$ You gain 2 life.
+ SVar:NonStackingEffect:True
++DeckHints:Name$Fastbond|Titania, Protector of Argoth|Wasteland|Strip Mine
+ Oracle:Sacrifice a land: You gain 2 life.

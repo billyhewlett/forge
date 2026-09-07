@@ -50,7 +50,10 @@ function Push-Data {
     # push back. Add any custom/fixed card scripts to $cardOverrides.
     $cardOverrides = @(
         @{ path="g"; name="gleemox.txt" },       # DeckLimit:0 removed — allows cube use
-        @{ path="b"; name="booster_tutor.txt" }  # custom Booster Tutor logic
+        @{ path="b"; name="booster_tutor.txt" }, # custom Booster Tutor logic
+        @{ path="f"; name="fury.txt" },          # NeedsToPlayEvoked: toughness>=3 or PW
+        @{ path="s"; name="solitude.txt" },      # NeedsToPlayEvoked: power>=3 or PW
+        @{ path="p"; name="pyrokinesis.txt" }    # NeedsToPlay: toughness>=2 or PW
     )
     $tmp = "$env:TEMP\forge-cardsfix"
     New-Item -ItemType Directory -Force $tmp | Out-Null
