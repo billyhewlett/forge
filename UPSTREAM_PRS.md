@@ -25,6 +25,7 @@ All branches together were merged onto current `master` and checked: the build p
 | 9 | `pr/cube-booster-tutor` | Booster Tutor opens its pack from the cube in cube-draft games | **Ready**, may get design pushback |
 | 10 | `pr/cube-rankings-ingame-ai` | Cube draft rankings available to in-game AI (Double Stroke uses them) | **Wait**: stacked on #4 and #9 |
 | 11 | `pr/desktop-mobile-cursor-scale` | PC phone-style UI: cursor scales with display scaling and pointer size | **Ready** |
+| 12 | `pr/gleemox-limited-legal` | Gleemox's self-ban text doesn't ban it (CR 113.6n); playable in Limited/cube | **Ready** |
 | — | (not branched) | Flash "FlashCheater" AI | **Wait**: needs rework |
 | — | (not branched) | Candelabra of Tawnos AI | **Wait**: unverified, needs rework |
 | — | (not branched) | Cogwork Librarian draft button (closed #10291) | **Wait**: needs desktop UI + prompt fallback |
@@ -391,6 +392,72 @@ expensive one. The AI names the cheap one.
 - **Pointer size changed:** change the Windows pointer size and relaunch. The cursor follows.
 - **Magnifier cursor:** start a match (e.g. load a saved draft) and toggle the magnifier: no crash, and the cursor stays large.
 - **Normal screen:** at 100% / 1080p it looks exactly as before.
+
+## 12. `pr/gleemox-limited-legal`: Gleemox: card text can't ban it; playable in Limited/cube
+
+**Description**
+
+> **What:** removes `K:DeckLimit:0:This card is banned.` from `gleemox.txt`. The Oracle text is
+> unchanged. Gleemox becomes playable in Limited and cube decks. It stays illegal in every sanctioned
+> Constructed format.
+>
+> **Why the card's own text can't ban it.** "This card is banned." is a deck-construction ability.
+> [Comprehensive Rules](https://magic.wizards.com/en/rules) 113.6n (effective September 25, 2026):
+>
+> > An ability that modifies the rules for deck construction functions before the game begins. Such an
+> > ability modifies not just the Comprehensive Rules, but also the Magic: The Gathering Tournament
+> > Rules and any other documents that set the deck construction rules for a specific format. However,
+> > such an ability can't affect the format legality of a card, including whether it's banned or
+> > restricted.
+>
+> So whether Gleemox is legal depends only on each format's own rules, not on its text. Forge
+> currently enforces the text as a hard 0-copy limit in every deck format, Limited included.
+>
+> **Wizards plays it in Limited.** Gleemox has only ever existed on MTGO, and Wizards put it in
+> MTGO's own cube:
+> - ["Set the Power to Maximum!"](https://www.mtgo.com/news/no-holds-barred-vintage-cube)
+>   (MTGO News, Nov 22, 2024) announced the No Holds Barred Vintage Cube with Gleemox in the card
+>   list: "Luckily, we have our own silver-bordered Mox on *Magic Online* with Gleemox, and even though
+>   it has self-banning rules text on the card itself, you are certainly free to play it here!"
+> - ["No Holds Barred Vintage Cube 2025"](https://www.mtgo.com/news/no-holds-barred-vintage-cube-2025)
+>   (MTGO News, Dec 3, 2025) lists it again (Colorless): "Additional fast-mana is also present in the
+>   form of Spirit Guides, 'Name Sticker' Goblin and most notably Gleemox."
+>
+> **Banned lists are Constructed-only.** Wizards'
+> [Banned and Restricted page](https://magic.wizards.com/en/banned-restricted-list): "These lists
+> apply only to Constructed formats and not Limited formats." Gleemox isn't on it.
+>
+> **Constructed is unaffected in Forge:**
+> - **Set lists:** Gleemox's only printing is Magic Online Promos (`PRM`), which isn't in the `Sets:`
+>   list of any `res/formats/Sanctioned` format (Standard, Pioneer, Modern, Extended, Historic, Legacy,
+>   Vintage).
+> - **Pauper:** it's rare, and Pauper only allows commons.
+> - **No new legality code needed:** each format's existing legality rules already handle it.
+>   Gleemox was the only card using `DeckLimit:0`.
+>
+> **Tests:** `GleemoxLegalityTest` checks that Gleemox has no card-imposed deck limit and is playable
+> in Limited, and that it's still not legal in Standard, Pioneer, Modern, Pauper, Legacy or Vintage.
+> The first test fails before this change; the Constructed one passes before and after.
+>
+> 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+**Review:**
+- **Oracle text:** the line stays, which matches the printed card and CR 113.6n (the text exists but
+  does nothing).
+- **Forge's free "Constructed" mode** (no format chosen) will now accept Gleemox, like any other card
+  outside sanctioned formats.
+- **Tournament Rules not cited:** the MTR arguments (7.2, 3.3) were left out because I didn't verify
+  them first-hand. The CR, the B&R page and the two MTGO articles were checked directly.
+- **Difference from `aiforge-custom`:** your build also removed the Oracle line and sets
+  `ALLOW_CUSTOM_CARDS_IN_DECKS_CONFORMANCE` to true. Neither is needed with this fix. Consider
+  aligning your build to this PR.
+
+**Test:**
+- **Cube with Gleemox:** draft or build a custom cube containing it. It can be drafted, kept in the
+  deck, and played, with no "banned" deck error, and with `ALLOW_CUSTOM_CARDS_IN_DECKS_CONFORMANCE`
+  left at its default (false).
+- **Constructed:** add Gleemox to a Vintage deck. Deck conformance should reject it as not legal in
+  Vintage.
 
 ---
 
