@@ -19,6 +19,9 @@ for a Pixel 9 Pro XL. Hand this file to Claude Code on desktop or laptop as star
   `rerank.py` (build `AIForgeRankings.txt`), `cube_diff.py` (describe swaps for the changelog),
   plus `build-aiforge.ps1` one level up (build/deploy).
 - **`CUBE_CHANGELOG.md`** (repo root): one entry per cube update, newest first.
+- **Upstream PRs:** `UPSTREAM_PRS.md` (repo root) — each general fix isolated as `pr/<name>` in the
+  worktree `E:\fl-upstream-prs` (cut from Card-Forge `master`), with PR text, review notes, tests,
+  and what's on hold. Not pushed / not opened yet.
 - **Desktop play (desktop PC): `E:\Forge-AIForge`** — `Forge (desktop UI).cmd` (classic Swing UI) and
   `Forge (phone-style UI).cmd` (forge-gui-mobile-dev, same UI as the phone). Its `res` is a
   **junction to `E:\fl-aiforge-v2\forge-gui\res`**, so cube/rankings/card-script changes in the repo
