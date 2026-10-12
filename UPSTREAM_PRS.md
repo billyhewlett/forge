@@ -375,6 +375,9 @@ expensive one. The AI names the cheap one.
 > 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 **Review:**
+- **Power-of-two cursors:** LWJGL3 only accepts cursor images with power-of-two sides, so the scaled
+  image is drawn onto a transparent power-of-two canvas (160 → 256). The first version crashed when a
+  match opened the magnifier cursor. Any failure now falls back to the unscaled cursor.
 - **Windows-only:** this is deliberate. Initialising AWT before GLFW is unsafe on macOS, and there's
   no registry elsewhere.
 - **Startup cost:** one `reg query` process at launch.
@@ -386,7 +389,7 @@ expensive one. The AI names the cheap one.
   `Cursor scale: 5.0 (display 2.0 x pointer 2.5)` at pointer size 4, and the cursor matches the
   Windows pointer.
 - **Pointer size changed:** change the Windows pointer size and relaunch. The cursor follows.
-- **Magnifier cursor:** check it during a match too.
+- **Magnifier cursor:** start a match (e.g. load a saved draft) and toggle the magnifier: no crash, and the cursor stays large.
 - **Normal screen:** at 100% / 1080p it looks exactly as before.
 
 ---
