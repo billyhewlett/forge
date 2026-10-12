@@ -12,6 +12,7 @@ import com.badlogic.gdx.controllers.ControllerListener;
 import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.*;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
@@ -636,14 +637,25 @@ public class Forge implements ApplicationListener {
             return Gdx.graphics.newCursor(pm, 0, 0);
         int w = Math.round(pm.getWidth() * desktopCursorScale);
         int h = Math.round(pm.getHeight() * desktopCursorScale);
-        Pixmap scaled = new Pixmap(w, h, pm.getFormat());
-        scaled.setBlending(Pixmap.Blending.None);
-        // whole-number scales keep the pixel art crisp; fractional ones need smoothing
-        scaled.setFilter(desktopCursorScale % 1f == 0f ? Pixmap.Filter.NearestNeighbour : Pixmap.Filter.BiLinear);
-        scaled.drawPixmap(pm, 0, 0, pm.getWidth(), pm.getHeight(), 0, 0, w, h);
-        Cursor cursor = Gdx.graphics.newCursor(scaled, 0, 0); // hotspot stays at the tip (0,0)
-        scaled.dispose();
-        return cursor;
+        // LWJGL3 cursors must be power-of-two sized: draw onto a transparent power-of-two canvas,
+        // image in the top-left so the hotspot stays at the tip (0,0)
+        int canvas = MathUtils.nextPowerOfTwo(Math.max(w, h));
+        Pixmap scaled = new Pixmap(canvas, canvas, pm.getFormat());
+        try {
+            scaled.setBlending(Pixmap.Blending.None);
+            scaled.setColor(0, 0, 0, 0);
+            scaled.fill();
+            // whole-number scales keep the pixel art crisp; fractional ones need smoothing
+            scaled.setFilter(desktopCursorScale % 1f == 0f ? Pixmap.Filter.NearestNeighbour : Pixmap.Filter.BiLinear);
+            scaled.drawPixmap(pm, 0, 0, pm.getWidth(), pm.getHeight(), 0, 0, w, h);
+            return Gdx.graphics.newCursor(scaled, 0, 0);
+        } catch (RuntimeException e) {
+            // never let a cursor nicety break the game: fall back to the unscaled cursor
+            e.printStackTrace();
+            return Gdx.graphics.newCursor(pm, 0, 0);
+        } finally {
+            scaled.dispose();
+        }
     }
 
     static void setGdxCursor(Cursor c) {
