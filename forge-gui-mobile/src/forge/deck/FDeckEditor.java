@@ -16,6 +16,7 @@ import forge.game.GameLog;
 import forge.game.GameLogEntryType;
 import forge.game.GameType;
 import forge.gamemodes.limited.BoosterDraft;
+import forge.gamemodes.limited.DraftRecord;
 import forge.gamemodes.limited.DraftPack;
 import forge.gamemodes.limited.IDraftLog;
 import forge.gamemodes.limited.LimitedPlayer;
@@ -2357,6 +2358,11 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
             if (getDraftPlayer().hasCogworkLibrarianAvailable()) {
                 lblPackN = lblPackN + " [Cogwork Librarian active]";
             }
+            DraftRecord.Pick replayPick = draft.getReplayPick();
+            if (replayPick != null) {
+                lblPackN = lblPackN + " - replay " + (draft.getReplayIndex() + 1) + "/" + draft.getReplayLength()
+                        + (replayPick.isSkip() ? "" : ": you took " + replayPick.cardName);
+            }
             caption = lblPackN;
             cardManager.setCaption(lblPackN);
         }
@@ -2400,6 +2406,26 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
 
             this.updateCaption();
             cardManager.setEnabled(true);
+
+            // Replaying a recorded draft: apply the old pick automatically up to the chosen pick,
+            // then highlight it. Picking anything else takes over (BoosterDraft.setChoice).
+            DraftRecord.Pick replayPick = draft.getReplayPick();
+            if (replayPick != null && !replayPick.isSkip() && !draftingFaceDown) {
+                PaperCard recorded = pool.toFlatList().stream()
+                        .filter(c -> c.getName().equals(replayPick.cardName)).findFirst().orElse(null);
+                if (recorded == null) {
+                    draft.takeOver(); // the recording no longer matches this pack: go live
+                    this.updateCaption();
+                } else if (draft.getReplayIndex() < draft.getAutoReplayUntil()) {
+                    if (replayPick.cogwork) {
+                        getDraftPlayer().cogworkLibrarianActivatedByUI = true;
+                    }
+                    DeckSectionPage page = parentScreen.getPageForSection(replayPick.section);
+                    moveCard(recorded, page != null ? page : parentScreen.getPageForSection(DeckSection.Sideboard));
+                } else {
+                    cardManager.setSelectedItem(recorded);
+                }
+            }
         }
 
         @Override

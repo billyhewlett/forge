@@ -118,6 +118,7 @@ public class DraftingProcessScreen extends FDeckEditor {
         finishedDraft.addAiDecks(computer);
 
         if(!isQuestDraft()) {
+            draft.getRecord().save(name); // lets "Replay Draft" redo this draft
             FModel.getDecks().getDraft().add(finishedDraft);
             FDeckEditor.DECK_CONTROLLER_DRAFT.load("", name);
             DeckPreferences.setDraftDeck(name);

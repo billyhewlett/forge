@@ -54,6 +54,9 @@ public interface IBoosterDraft {
 
     default String getCubeName() { return null; }
 
+    /** Random source for random draft effects; a seeded one makes a recorded draft replayable. */
+    default java.util.Random getDraftRandom() { return forge.util.MyRandom.getRandom(); }
+
     Deck[] getComputerDecks(); // size 7, all the computers decks
     LimitedPlayer[] getOpposingPlayers(); // size 7, all the computers
     LimitedPlayer getHumanPlayer();

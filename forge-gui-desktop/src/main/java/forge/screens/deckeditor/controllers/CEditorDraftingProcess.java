@@ -288,6 +288,9 @@ public class CEditorDraftingProcess extends ACEditorBase<PaperCard, DeckGroup> i
         finishedDraft.setHumanDeck(humanDeck);
         finishedDraft.addAiDecks(computer);
 
+        if (boosterDraft instanceof BoosterDraft bd) {
+            bd.getRecord().save(finishedDraft.getName()); // lets the draft be replayed
+        }
         FModel.getDecks().getDraft().add(finishedDraft);
 
         saved = true;

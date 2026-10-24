@@ -1,0 +1,99 @@
+package forge.gamemodes.limited;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+
+import org.testng.AssertJUnit;
+import org.testng.annotations.Test;
+
+import forge.ai.AITest;
+import forge.deck.CardPool;
+import forge.deck.DeckSection;
+import forge.item.PaperCard;
+
+/** Recording a cube draft and replaying it: same packs + same human picks give the same AI picks. */
+public class DraftReplayTest extends AITest {
+
+    private static final String CUBE = "AIForge";
+
+    /** Drives a draft like the UI does; chooser(pack cards, pick number) returns the human's pick. */
+    private static List<String> runDraft(BoosterDraft d, BiFunction<List<PaperCard>, Integer, PaperCard> chooser) {
+        List<String> humanPicks = new ArrayList<>();
+        int pickNo = 0;
+        while (d.hasNextChoice()) {
+            CardPool pool = d.nextChoice();
+            if (pool == null) {
+                break;
+            }
+            if (d.getHumanPlayer().shouldSkipThisPick()) {
+                d.skipChoice();
+                continue;
+            }
+            PaperCard pick = chooser.apply(pool.toFlatList(), pickNo++);
+            humanPicks.add(pick.getName());
+            d.setChoice(pick, DeckSection.Sideboard);
+        }
+        return humanPicks;
+    }
+
+    private static PaperCard named(List<PaperCard> pack, String name) {
+        return pack.stream().filter(c -> c.getName().equals(name)).findFirst().orElseThrow();
+    }
+
+    private static List<String> aiPools(BoosterDraft d) {
+        List<String> pools = new ArrayList<>();
+        for (LimitedPlayer ai : d.getOpposingPlayers()) {
+            List<String> names = new ArrayList<>();
+            for (PaperCard pc : ai.getDeck().getOrCreate(DeckSection.Sideboard).toFlatList()) {
+                names.add(pc.getName());
+            }
+            names.sort(String::compareTo);
+            pools.add(String.join(";", names));
+        }
+        return pools;
+    }
+
+    @Test
+    public void testReplayReproducesDraftAndTakeOverGoesLive() throws Exception {
+        BoosterDraft original = BoosterDraft.createCubeDraft(CUBE);
+        AssertJUnit.assertNotNull("cube " + CUBE + " not found", original);
+        // human takes the last card of each pack: not what the AI would take, so passing matters
+        List<String> picks = runDraft(original, (pack, n) -> pack.get(pack.size() - 1));
+        List<String> originalAi = aiPools(original);
+        AssertJUnit.assertTrue(picks.size() >= 40);
+
+        // round-trip through the file format
+        File f = File.createTempFile("draftreplay", ".txt");
+        f.deleteOnExit();
+        original.getRecord().save(f);
+        DraftRecord rec = DraftRecord.load(f);
+        AssertJUnit.assertNotNull(rec);
+        AssertJUnit.assertEquals(picks.size(), rec.getPicks().size());
+
+        // full replay: same human picks -> identical AI pools
+        BoosterDraft replay = BoosterDraft.createReplay(rec);
+        List<String> replayed = runDraft(replay, (pack, n) -> named(pack, replay.getReplayPick().cardName));
+        AssertJUnit.assertEquals(picks, replayed);
+        AssertJUnit.assertEquals("AI picks must replay identically", originalAi, aiPools(replay));
+
+        // take over at pick 10: first 10 picks follow the recording, then a different card
+        BoosterDraft redo = BoosterDraft.createReplay(rec);
+        List<String> redone = runDraft(redo, (pack, n) -> {
+            if (n < 10) {
+                return named(pack, redo.getReplayPick().cardName);
+            }
+            if (n == 10) {
+                String old = redo.getReplayPick().cardName;
+                return pack.stream().filter(c -> !c.getName().equals(old)).findFirst().orElse(pack.get(0));
+            }
+            AssertJUnit.assertNull("live after taking over", redo.getReplayPick());
+            return pack.get(0);
+        });
+        AssertJUnit.assertEquals(picks.subList(0, 10), redone.subList(0, 10));
+        // (the redo may have a different number of picks: e.g. who drafts Lore Seeker can change)
+        // the redo has its own recording, which can be replayed in turn
+        AssertJUnit.assertEquals(redone.size(), redo.getRecord().getPicks().size());
+    }
+}

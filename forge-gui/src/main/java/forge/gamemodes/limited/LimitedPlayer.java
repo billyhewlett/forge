@@ -747,7 +747,7 @@ public class LimitedPlayer {
     }
 
     public PaperCard pickFromArchdemonCurse(DraftPack chooseFrom) {
-        Collections.shuffle(chooseFrom);
+        Collections.shuffle(chooseFrom, draft.getDraftRandom());
         reduceArchdemonOfPalianoCurse();
         return chooseFrom.get(0);
     }
