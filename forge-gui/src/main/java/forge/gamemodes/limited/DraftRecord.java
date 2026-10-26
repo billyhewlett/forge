@@ -74,13 +74,10 @@ public class DraftRecord {
         picks.add(new Pick(null, null, false));
     }
 
-    /** A fresh record for a replay: same packs and seed, picks re-recorded as the replay goes. */
+    /** A fresh record for a replay: same seed; packs and picks are re-recorded as the replay is dealt and played. */
     DraftRecord copyWithoutPicks() {
         DraftRecord copy = new DraftRecord(seed);
         copy.setDraftInfo(productName, cubeName, podSize);
-        for (List<PaperCard> pack : packs) {
-            copy.addPack(pack);
-        }
         return copy;
     }
 

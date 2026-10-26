@@ -79,6 +79,7 @@ public class BoosterDraft implements IBoosterDraft {
 
     private UnOpenedProduct cubeProduct = null;
     private List<PaperCard> cubeSurplus = null;
+    private List<PaperCard> cubeCards = null; // the whole cube, for Lore Seeker once the surplus runs out
 
     // Draft replay: what this draft records (packs, seed, human picks) so it can be redone, the
     // seeded random source for random draft effects, and, when replaying, the record being replayed.
@@ -496,6 +497,7 @@ public class BoosterDraft implements IBoosterDraft {
     private void setupCustomDraft(final CustomLimited draft) {
         this.cubeName = draft.getCubeName();
         final ItemPool<PaperCard> dPool = draft.getCardPool();
+        this.cubeCards = dPool == null ? null : new ArrayList<>(dPool.toFlatList());
         if (dPool == null) {
             throw new RuntimeException("BoosterGenerator : deck not found");
         }
@@ -738,13 +740,27 @@ public class BoosterDraft implements IBoosterDraft {
 
     @Override
     public DraftPack addBooster() {
-        if (cubeSurplus == null || cubeSurplus.isEmpty()) {
-            return null;
+        if (cubeSurplus == null) {
+            return null; // not a cube draft: the caller opens a real set's booster
         }
-        int packSize = Math.min(currentBoosterSize > 0 ? currentBoosterSize : 15, cubeSurplus.size());
-        List<PaperCard> cards = new ArrayList<>(cubeSurplus.subList(0, packSize));
-        cubeSurplus.subList(0, packSize).clear();
-        return new DraftPack(cards, nextId++);
+        final int packSize = currentBoosterSize > 0 ? currentBoosterSize : 15;
+        final List<PaperCard> cards = new ArrayList<>(cubeSurplus.subList(0, Math.min(packSize, cubeSurplus.size())));
+        cubeSurplus.subList(0, cards.size()).clear();
+        if (cards.size() < packSize && cubeCards != null) {
+            // cube draft and the unopened cards ran out: fill from the whole cube, never another set
+            final List<PaperCard> fill = new ArrayList<>(cubeCards);
+            fill.sort(Comparator.comparing(PaperCard::getName).thenComparing(PaperCard::getEdition));
+            Collections.shuffle(fill, draftRandom);
+            for (PaperCard pc : fill) {
+                if (cards.size() >= packSize) {
+                    break;
+                }
+                if (cards.stream().noneMatch(c -> c.getName().equals(pc.getName()))) {
+                    cards.add(pc);
+                }
+            }
+        }
+        return cards.isEmpty() ? null : new DraftPack(cards, nextId++);
     }
 
     public boolean startRound() {

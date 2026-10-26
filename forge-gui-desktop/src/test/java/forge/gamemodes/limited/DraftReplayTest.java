@@ -78,6 +78,13 @@ public class DraftReplayTest extends AITest {
         AssertJUnit.assertEquals(picks, replayed);
         AssertJUnit.assertEquals("AI picks must replay identically", originalAi, aiPools(replay));
 
+        // a replay's own recording is a normal recording: same 18 packs, and it replays identically too
+        DraftRecord again = replay.getRecord();
+        AssertJUnit.assertEquals(rec.getPacks().size(), again.getPacks().size());
+        BoosterDraft replay2 = BoosterDraft.createReplay(again);
+        AssertJUnit.assertEquals(picks, runDraft(replay2, (pack, n) -> named(pack, replay2.getReplayPick().cardName)));
+        AssertJUnit.assertEquals(originalAi, aiPools(replay2));
+
         // take over at pick 10: first 10 picks follow the recording, then a different card
         BoosterDraft redo = BoosterDraft.createReplay(rec);
         List<String> redone = runDraft(redo, (pack, n) -> {
@@ -95,5 +102,20 @@ public class DraftReplayTest extends AITest {
         // (the redo may have a different number of picks: e.g. who drafts Lore Seeker can change)
         // the redo has its own recording, which can be replayed in turn
         AssertJUnit.assertEquals(redone.size(), redo.getRecord().getPicks().size());
+    }
+
+    @Test
+    public void testLoreSeekerPackAlwaysComesFromTheCube() {
+        BoosterDraft d = BoosterDraft.createCubeDraft(CUBE);
+        // drain the unopened surplus, then keep asking: still cube cards, never another set
+        for (int i = 0; i < 5; i++) {
+            DraftPack pack = d.addBooster();
+            AssertJUnit.assertNotNull(pack);
+            AssertJUnit.assertEquals(15, pack.size());
+            for (PaperCard pc : pack) {
+                AssertJUnit.assertTrue(pc.getName() + " isn't from the cube",
+                        forge.model.FModel.getDecks().getCubes().get(CUBE).getAllCardsInASinglePool().countByName(pc.getName()) > 0);
+            }
+        }
     }
 }
