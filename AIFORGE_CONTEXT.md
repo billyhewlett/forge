@@ -179,7 +179,18 @@ Proclamation, Backup Plan, Double Stroke) and custom cards (Gleemox).
 
 ## Updating to latest upstream Forge (new cards)
 
-Last done 2026-10-07: `git fetch origin && git merge origin/master` (origin = Card-Forge/forge,
+**Do this on every cube update** (user's standing instruction): fetch + merge Card-Forge `master`,
+resolve, run the `forge.ai` tests + `DraftReplayTest`, then a FULL build/deploy (not `-PushOnly`) and
+rebuild the desktop jars into `E:\Forge-AIForge`.
+
+2026-11-06 merge (400 commits): conflicts were the expected ones (Commander Draft call sites +
+`CEditorDraftingProcess` tag, imports, `CardRanker` now `CardAiHints.isRemovedFromAiDecks(...)` + our
+custom-rankings condition). Upstream added "Flat Monte Carlo" AI and a test
+(`FlatMonteCarloVintageMetaTest`) asserting Flash is `AI:RemoveDeck:All`; our fork keeps Flash as
+`RemoveDeck:Random` (FlashCheater AI), so that test's Flash expectation is removed in the fork with a
+comment. Upstream's `forge.gamemodes.replay` (ReplaySession) is *game* replay, unrelated to our draft replay.
+
+Previously done 2026-10-07: `git fetch origin && git merge origin/master` (origin = Card-Forge/forge,
 billyhewlett = the fork, branch `aiforge-custom`). Expect conflicts only in our touched Java files
 (last time: `MakeCardEffect.java`, `HostedMatch.java`). Then run the full script below — it
 replaces the phone's whole `res/` so new cards, new editions and our cube files land together.

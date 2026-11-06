@@ -183,9 +183,6 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
             image = replacement;
             loaded = true;
             if (toolTipImage != null) {
-                if (toolTipImage.getDrawable() instanceof TextureRegionDrawable) {
-                    ((TextureRegionDrawable) toolTipImage.getDrawable()).getRegion().getTexture().dispose();
-                }
                 toolTipImage.remove();
                 toolTipImage = new RewardImage(processDrawable(image));
                 tooltip.setActor(new ComplexTooltip(toolTipImage));
@@ -899,6 +896,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
 
         if (tooltip != null) {
             removeListener(tooltip);
+            hideTooltip(tooltip);
             tooltip = null;
         }
         if (toolTipImage != null) {
@@ -934,9 +932,11 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
             frameBuffer.begin();
             Gdx.gl.glClearColor(0, 0, 0, 0);
             Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+            boolean batchStarted = false;
             try {
                 m.setToOrtho2D(0, preview_h, preview_w, -preview_h); //So it renders flipped directly.
                 Forge.getGraphics().begin(preview_w, preview_h);
+                batchStarted = true;
                 Forge.getGraphics().setProjectionMatrix(m);
                 Forge.getGraphics().startClip();
                 Forge.getGraphics().drawImage(backSprite, 0, 0, preview_w, preview_h);
@@ -968,10 +968,13 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 if (itemExists && description.isEmpty() && item.questItem)
                     description = "Quest Item";
                 Forge.getGraphics().endClip();
-                Forge.getGraphics().end();
             } catch (Exception e) {
                 e.printStackTrace();
             } finally {
+                // end the shared batch even when drawing failed, otherwise the next begin() throws
+                if (batchStarted) {
+                    Forge.getGraphics().end();
+                }
                 frameBuffer.end();
                 generatedTooltip = frameBuffer.getColorBufferTexture();
                 generatedTooltip.bind();
@@ -1000,11 +1003,16 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
         return (clicked && flipProcess >= 1);
     }
 
+    private void hideTooltip(ImageToolTip t) {
+        if (t == null)
+            return;
+        RewardTooltipManager.getInstance().hide(t);
+        if (t.getContainer() != null)
+            t.getContainer().remove();
+    }
+
     public void removeTooltip() {
-        if (tooltip != null) {
-            if (tooltip.getActor() != null)
-                tooltip.getActor().remove();
-        }
+        hideTooltip(tooltip);
         dispose();
     }
 
@@ -1067,6 +1075,8 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
     @Override
     public void act(float delta) {
         super.act(delta);
+        if (tooltip != null && !hover && tooltip.getContainer() != null && tooltip.getContainer().hasParent())
+            hideTooltip(tooltip);
         if (Forge.getAssets() != null && Forge.getAssets().manager() != null) {
             Forge.getAssets().manager().update(16);
         }
