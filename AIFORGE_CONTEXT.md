@@ -41,6 +41,8 @@ for a Pixel 9 Pro XL. Hand this file to Claude Code on desktop or laptop as star
 Run from the checkout root; the user downloads the export from CubeCobra into Downloads.
 
 1. `python forge-gui-android/tools/update_cube.py "C:/Users/billy/Downloads/AIForge (N).dck"`
+   - New cards get their **original-art printing** automatically (earliest core/expansion set,
+     skipping Alpha/Beta/Unlimited); `--original-art "Card"` re-picks an existing card.
    - Takes the card list and order from the export; **keeps the repo's set code for every card
      already in the cube** (those printings were hand-fixed for art — Sol Ring 3ED, Thoughtseize LRW,
      original shocklands etc. — and the export silently reverts them). New cards get the export's

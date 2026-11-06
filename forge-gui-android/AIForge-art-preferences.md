@@ -146,3 +146,12 @@ files (`ForgeConstants.DECK_CUBE_DIR`/`DRAFT_DIR` both resolve under the OBB `re
 Android). Any `.dck`/rankings fix pushed via the old pipeline silently never took effect
 until the next full APK reinstall. Push data-file updates to the OBB `res/` path instead,
 e.g. `adb push forge-gui/res/cube/AIForge.dck /sdcard/Android/obb/forge.app/Forge/res/cube/AIForge.dck`.
+
+## Picked by the original-art rule (`update_cube.py`)
+New cards get their earliest core/expansion printing, skipping Alpha/Beta/Unlimited
+(`update_cube.py --original-art "Card"` re-picks an existing card the same way).
+| Card | Set | Notes |
+|---|---|---|
+| Manifold Key | M20 | Original Lake Hurwitz art (export had SLZ's stylized redesign) |
+| Basalt Monolith | 3ED | Jesper Myrfors art (export had MB2) |
+| Urza's Bauble | ICE | Christopher Rush art (export had MB2) |
