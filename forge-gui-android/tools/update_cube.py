@@ -42,6 +42,19 @@ def main():
     export = read_lines(sys.argv[1])
     repo = read_lines(CUBE)
     repo_by_name = {card_name(l): l for l in repo if l[:1].isdigit()}
+    known = all_card_names()
+
+    # CubeCobra sometimes exports a printing's stylized name ("MANIFOLD KEY" for the SLZ Manifold
+    # Key): use Forge's spelling when only the capitalization differs
+    canonical = {n.lower(): n for n in known}
+    recased = []
+    for i, line in enumerate(export):
+        if line[:1].isdigit():
+            name = card_name(line)
+            fixed = canonical.get(name.lower())
+            if name not in known and fixed:
+                export[i] = line.replace(name, fixed, 1)
+                recased.append(f"{name} -> {fixed}")
 
     out, added = [], []
     for line in export:
@@ -64,7 +77,9 @@ def main():
     print(f"Wrote {sum(1 for l in out if l[:1].isdigit())} cards to {CUBE}")
     print(f"Added ({len(added)}):   " + "; ".join(added))
     print(f"Removed ({len(removed)}): " + "; ".join(removed))
-    known = all_card_names()
+    if recased:
+        print("Fixed capitalization (also add to FLAVOR_NAMES in rerank.py, which reads the export): "
+              + "; ".join(recased))
     missing = sorted(n for n in export_names if n not in known)
     if missing:
         print("No Name: match in cardsfolder (flavor name -> add to FLAVOR_NAMES in rerank.py, "

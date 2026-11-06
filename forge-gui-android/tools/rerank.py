@@ -13,6 +13,7 @@ import sys
 # CubeCobra/.dck export, value = the card's real Name: from its Forge script.
 FLAVOR_NAMES: dict[str, str] = {
     "White Tower of Ecthelion": "Karakas",
+    "MANIFOLD KEY": "Manifold Key",  # SLZ printing's stylized name in the CubeCobra export
 }
 
 

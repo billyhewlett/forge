@@ -17,32 +17,32 @@
 #17|Tamiyo, Inquisitive Student|C|CUSTOM
 #18|Force of Will|C|CUSTOM
 #19|Hullbreacher|C|CUSTOM
-#20|Ragavan, Nimble Pilferer|C|CUSTOM
-#21|Broadside Bombardiers|C|CUSTOM
-#22|Oracle of the Alpha|C|CUSTOM
-#23|Minsc & Boo, Timeless Heroes|C|CUSTOM
-#24|Psychic Frog|C|CUSTOM
-#25|White Plume Adventurer|C|CUSTOM
-#26|Mox Diamond|C|CUSTOM
-#27|Karakas|C|CUSTOM
-#28|Forth Eorlingas!|C|CUSTOM
-#29|Backup Plan|C|CUSTOM
-#30|Reanimate|C|CUSTOM
-#31|Tolarian Academy|C|CUSTOM
-#32|Demonic Tutor|C|CUSTOM
-#33|Scalding Tarn|C|CUSTOM
-#34|Strip Mine|C|CUSTOM
-#35|Timetwister|C|CUSTOM
-#36|Polluted Delta|C|CUSTOM
-#37|Advantageous Proclamation|C|CUSTOM
+#20|Backup Plan|C|CUSTOM
+#21|Ragavan, Nimble Pilferer|C|CUSTOM
+#22|Broadside Bombardiers|C|CUSTOM
+#23|Oracle of the Alpha|C|CUSTOM
+#24|Advantageous Proclamation|C|CUSTOM
+#25|Minsc & Boo, Timeless Heroes|C|CUSTOM
+#26|Psychic Frog|C|CUSTOM
+#27|White Plume Adventurer|C|CUSTOM
+#28|Mox Diamond|C|CUSTOM
+#29|Karakas|C|CUSTOM
+#30|Forth Eorlingas!|C|CUSTOM
+#31|Reanimate|C|CUSTOM
+#32|Tolarian Academy|C|CUSTOM
+#33|Demonic Tutor|C|CUSTOM
+#34|Scalding Tarn|C|CUSTOM
+#35|Strip Mine|C|CUSTOM
+#36|Timetwister|C|CUSTOM
+#37|Polluted Delta|C|CUSTOM
 #38|Swords to Plowshares|C|CUSTOM
-#39|Flash|C|CUSTOM
-#40|Flooded Strand|C|CUSTOM
-#41|Misty Rainforest|C|CUSTOM
-#42|Ajani, Nacatl Pariah|C|CUSTOM
-#43|Pyrogoyf|C|CUSTOM
-#44|Thoughtseize|C|CUSTOM
-#45|Seasoned Dungeoneer|C|CUSTOM
+#39|Seasoned Dungeoneer|C|CUSTOM
+#40|Flash|C|CUSTOM
+#41|Flooded Strand|C|CUSTOM
+#42|Misty Rainforest|C|CUSTOM
+#43|Ajani, Nacatl Pariah|C|CUSTOM
+#44|Pyrogoyf|C|CUSTOM
+#45|Thoughtseize|C|CUSTOM
 #46|Animate Dead|C|CUSTOM
 #47|Urza's Saga|C|CUSTOM
 #48|Booster Tutor|C|CUSTOM
@@ -57,53 +57,53 @@
 #57|Tinker|C|CUSTOM
 #58|Archon of Cruelty|C|CUSTOM
 #59|Oko, Thief of Crowns|C|CUSTOM
-#60|Double Stroke|C|CUSTOM
-#61|Stock Up|C|CUSTOM
-#62|Counterspell|C|CUSTOM
-#63|Wooded Foothills|C|CUSTOM
-#64|Fractured Identity|C|CUSTOM
-#65|Verdant Catacombs|C|CUSTOM
-#66|Dismember|C|CUSTOM
-#67|Marsh Flats|C|CUSTOM
-#68|Gut, True Soul Zealot|C|CUSTOM
-#69|Feywild Caretaker|C|CUSTOM
-#70|Vampiric Tutor|C|CUSTOM
-#71|Skullclamp|C|CUSTOM
-#72|Caves of Chaos Adventurer|C|CUSTOM
-#73|Atraxa, Grand Unifier|C|CUSTOM
-#74|Nadu, Winged Wisdom|C|CUSTOM
-#75|Ugin, Eye of the Storms|C|CUSTOM
-#76|Windswept Heath|C|CUSTOM
-#77|Barrowgoyf|C|CUSTOM
-#78|Fury|C|CUSTOM
-#79|Ancient Tomb|C|CUSTOM
-#80|Grim Monolith|C|CUSTOM
-#81|Lightning Bolt|C|CUSTOM
-#82|Remand|C|CUSTOM
-#83|Guide of Souls|C|CUSTOM
-#84|Prismatic Vista|C|CUSTOM
-#85|Parallax Wave|C|CUSTOM
-#86|Library of Alexandria|C|CUSTOM
-#87|Chrome Mox|C|CUSTOM
-#88|Memory Lapse|C|CUSTOM
-#89|Snapcaster Mage|C|CUSTOM
-#90|Solitude|C|CUSTOM
-#91|Phlage, Titan of Fire's Fury|C|CUSTOM
-#92|Volcanic Island|C|CUSTOM
-#93|Undermountain Adventurer|C|CUSTOM
-#94|Entomb|C|CUSTOM
-#95|Underground Sea|C|CUSTOM
-#96|The Fantasticar|C|CUSTOM
-#97|Mystic Confluence|C|CUSTOM
-#98|Wheel of Fortune|C|CUSTOM
-#99|Badgermole Cub|C|CUSTOM
-#100|Mox Opal|C|CUSTOM
-#101|Necromancy|C|CUSTOM
-#102|Sensei's Divining Top|C|CUSTOM
-#103|Emperor of Bones|C|CUSTOM
-#104|Balance|C|CUSTOM
-#105|Sneak Attack|C|CUSTOM
-#106|Lutri, the Spellchaser|C|CUSTOM
+#60|Stock Up|C|CUSTOM
+#61|Counterspell|C|CUSTOM
+#62|Wooded Foothills|C|CUSTOM
+#63|Fractured Identity|C|CUSTOM
+#64|Verdant Catacombs|C|CUSTOM
+#65|Dismember|C|CUSTOM
+#66|Marsh Flats|C|CUSTOM
+#67|Gut, True Soul Zealot|C|CUSTOM
+#68|Vampiric Tutor|C|CUSTOM
+#69|Skullclamp|C|CUSTOM
+#70|Atraxa, Grand Unifier|C|CUSTOM
+#71|Nadu, Winged Wisdom|C|CUSTOM
+#72|Ugin, Eye of the Storms|C|CUSTOM
+#73|Windswept Heath|C|CUSTOM
+#74|Barrowgoyf|C|CUSTOM
+#75|Fury|C|CUSTOM
+#76|Ancient Tomb|C|CUSTOM
+#77|Grim Monolith|C|CUSTOM
+#78|Lightning Bolt|C|CUSTOM
+#79|Remand|C|CUSTOM
+#80|Guide of Souls|C|CUSTOM
+#81|Double Stroke|C|CUSTOM
+#82|Caves of Chaos Adventurer|C|CUSTOM
+#83|Prismatic Vista|C|CUSTOM
+#84|Parallax Wave|C|CUSTOM
+#85|Library of Alexandria|C|CUSTOM
+#86|Chrome Mox|C|CUSTOM
+#87|Memory Lapse|C|CUSTOM
+#88|Snapcaster Mage|C|CUSTOM
+#89|Solitude|C|CUSTOM
+#90|Phlage, Titan of Fire's Fury|C|CUSTOM
+#91|Volcanic Island|C|CUSTOM
+#92|Entomb|C|CUSTOM
+#93|Underground Sea|C|CUSTOM
+#94|Mystic Confluence|C|CUSTOM
+#95|Wheel of Fortune|C|CUSTOM
+#96|Badgermole Cub|C|CUSTOM
+#97|Mox Opal|C|CUSTOM
+#98|Necromancy|C|CUSTOM
+#99|Emperor of Bones|C|CUSTOM
+#100|Sensei's Divining Top|C|CUSTOM
+#101|Balance|C|CUSTOM
+#102|Sneak Attack|C|CUSTOM
+#103|Undermountain Adventurer|C|CUSTOM
+#104|Feywild Caretaker|C|CUSTOM
+#105|Lutri, the Spellchaser|C|CUSTOM
+#106|Basalt Monolith|C|CUSTOM
 #107|Cori-Steel Cutter|C|CUSTOM
 #108|Birds of Paradise|C|CUSTOM
 #109|Gitaxian Probe|C|CUSTOM
@@ -113,87 +113,87 @@
 #113|Snuff Out|C|CUSTOM
 #114|Toxic Deluge|C|CUSTOM
 #115|Lotus Petal|C|CUSTOM
-#116|Voice of Victory|C|CUSTOM
-#117|Wasteland|C|CUSTOM
-#118|Jace, Vryn's Prodigy|C|CUSTOM
-#119|Ponder|C|CUSTOM
-#120|Duress|C|CUSTOM
-#121|Icetill Explorer|C|CUSTOM
-#122|Titania, Protector of Argoth|C|CUSTOM
-#123|Steam Vents|C|CUSTOM
-#124|Tundra|C|CUSTOM
-#125|Watery Grave|C|CUSTOM
-#126|Luminarch Aspirant|C|CUSTOM
-#127|Death-Greeter's Champion|C|CUSTOM
-#128|Retrofitter Foundry|C|CUSTOM
-#129|Spell Pierce|C|CUSTOM
-#130|Malcolm, Alluring Scoundrel|C|CUSTOM
-#131|Mishra's Bauble|C|CUSTOM
-#132|Deep-Cavern Bat|C|CUSTOM
-#133|Occult Epiphany|C|CUSTOM
+#116|The Fantasticar|C|CUSTOM
+#117|Voice of Victory|C|CUSTOM
+#118|Wasteland|C|CUSTOM
+#119|Jace, Vryn's Prodigy|C|CUSTOM
+#120|Ponder|C|CUSTOM
+#121|Duress|C|CUSTOM
+#122|Icetill Explorer|C|CUSTOM
+#123|Titania, Protector of Argoth|C|CUSTOM
+#124|Steam Vents|C|CUSTOM
+#125|Tundra|C|CUSTOM
+#126|Watery Grave|C|CUSTOM
+#127|Luminarch Aspirant|C|CUSTOM
+#128|Death-Greeter's Champion|C|CUSTOM
+#129|Retrofitter Foundry|C|CUSTOM
+#130|Spell Pierce|C|CUSTOM
+#131|Malcolm, Alluring Scoundrel|C|CUSTOM
+#132|Mishra's Bauble|C|CUSTOM
+#133|Deep-Cavern Bat|C|CUSTOM
 #134|Lion's Eye Diamond|C|CUSTOM
 #135|Noble Hierarch|C|CUSTOM
 #136|Pest Infestation|C|CUSTOM
-#137|Fiery Confluence|C|CUSTOM
-#138|Echo of Eons|C|CUSTOM
-#139|Tropical Island|C|CUSTOM
-#140|Lórien Revealed|C|CUSTOM
-#141|Mother of Runes|C|CUSTOM
-#142|Plateau|C|CUSTOM
-#143|Ouroboroid|C|CUSTOM
-#144|Currency Converter|C|CUSTOM
-#145|Ignoble Hierarch|C|CUSTOM
-#146|Brainstorm|C|CUSTOM
-#147|Delighted Halfling|C|CUSTOM
-#148|Vivi Ornitier|C|CUSTOM
-#149|Path to Exile|C|CUSTOM
-#150|True-Name Nemesis|C|CUSTOM
+#137|The Theorist, Jace Beleren|C|CUSTOM
+#138|Fiery Confluence|C|CUSTOM
+#139|Echo of Eons|C|CUSTOM
+#140|Tropical Island|C|CUSTOM
+#141|Lórien Revealed|C|CUSTOM
+#142|Mother of Runes|C|CUSTOM
+#143|Plateau|C|CUSTOM
+#144|Ouroboroid|C|CUSTOM
+#145|Currency Converter|C|CUSTOM
+#146|Ignoble Hierarch|C|CUSTOM
+#147|Brainstorm|C|CUSTOM
+#148|Urza's Bauble|C|CUSTOM
+#149|Vivi Ornitier|C|CUSTOM
+#150|Path to Exile|C|CUSTOM
 #151|Reprieve|C|CUSTOM
 #152|Starting Town|C|CUSTOM
 #153|Bitter Triumph|C|CUSTOM
-#154|Sage of the Skies|C|CUSTOM
-#155|Badlands|C|CUSTOM
+#154|Badlands|C|CUSTOM
+#155|True-Name Nemesis|C|CUSTOM
 #156|Hallowed Fountain|C|CUSTOM
 #157|Inti, Seneschal of the Sun|C|CUSTOM
 #158|Worldspine Wurm|C|CUSTOM
 #159|Mind Twist|C|CUSTOM
 #160|Fatal Push|C|CUSTOM
-#161|Pyroblast|C|CUSTOM
-#162|Chain Lightning|C|CUSTOM
-#163|Sacred Foundry|C|CUSTOM
-#164|Screaming Nemesis|C|CUSTOM
-#165|Dark Ritual|C|CUSTOM
-#166|Walking Ballista|C|CUSTOM
-#167|Blightsteel Colossus|C|CUSTOM
-#168|Flame Slash|C|CUSTOM
-#169|Teferi, Hero of Dominaria|C|CUSTOM
-#170|Portal to Phyrexia|C|CUSTOM
-#171|Brazen Borrower|C|CUSTOM
-#172|Sanguine Evangelist|C|CUSTOM
-#173|Undercity Sewers|C|CUSTOM
-#174|Generous Plunderer|C|CUSTOM
-#175|Headliner Scarlett|C|CUSTOM
-#176|Vaultborn Tyrant|C|CUSTOM
-#177|Staff of the Storyteller|C|CUSTOM
-#178|Breeding Pool|C|CUSTOM
-#179|Bristly Bill, Spine Sower|C|CUSTOM
-#180|The Ooze|C|CUSTOM
-#181|Fastbond|C|CUSTOM
-#182|Etali, Primal Conqueror|C|CUSTOM
-#183|Sheoldred's Edict|C|CUSTOM
-#184|Thundering Falls|C|CUSTOM
-#185|Lightning Greaves|C|CUSTOM
-#186|Displacer Kitten|C|CUSTOM
+#161|Chain Lightning|C|CUSTOM
+#162|Sacred Foundry|C|CUSTOM
+#163|Screaming Nemesis|C|CUSTOM
+#164|Dark Ritual|C|CUSTOM
+#165|Flame Slash|C|CUSTOM
+#166|Through the Breach|C|CUSTOM
+#167|Teferi, Hero of Dominaria|C|CUSTOM
+#168|Portal to Phyrexia|C|CUSTOM
+#169|Blightsteel Colossus|C|CUSTOM
+#170|Brazen Borrower|C|CUSTOM
+#171|Sanguine Evangelist|C|CUSTOM
+#172|Undercity Sewers|C|CUSTOM
+#173|Generous Plunderer|C|CUSTOM
+#174|Vaultborn Tyrant|C|CUSTOM
+#175|Staff of the Storyteller|C|CUSTOM
+#176|Breeding Pool|C|CUSTOM
+#177|Bristly Bill, Spine Sower|C|CUSTOM
+#178|Fastbond|C|CUSTOM
+#179|Etali, Primal Conqueror|C|CUSTOM
+#180|Sheoldred's Edict|C|CUSTOM
+#181|Thundering Falls|C|CUSTOM
+#182|Lightning Greaves|C|CUSTOM
+#183|Displacer Kitten|C|CUSTOM
+#184|Forensic Gadgeteer|C|CUSTOM
+#185|Hexdrinker|C|CUSTOM
+#186|Headliner Scarlett|C|CUSTOM
 #187|Fire Covenant|C|CUSTOM
 #188|Oust|C|CUSTOM
 #189|Relic of Sauron|C|CUSTOM
 #190|Mishra's Workshop|C|CUSTOM
 #191|Lurrus of the Dream-Den|C|CUSTOM
-#192|Hexdrinker|C|CUSTOM
-#193|Scythecat Cub|C|CUSTOM
-#194|Black Widow, Super Spy|C|CUSTOM
-#195|Taiga|C|CUSTOM
-#196|Malevolent Rumble|C|CUSTOM
+#192|Scythecat Cub|C|CUSTOM
+#193|Black Widow, Super Spy|C|CUSTOM
+#194|Taiga|C|CUSTOM
+#195|Malevolent Rumble|C|CUSTOM
+#196|Walking Ballista|C|CUSTOM
 #197|Fallen Shinobi|C|CUSTOM
 #198|Pyrokinesis|C|CUSTOM
 #199|Torsten, Founder of Benalia|C|CUSTOM
@@ -201,85 +201,85 @@
 #201|Troll of Khazad-dûm|C|CUSTOM
 #202|Blood Crypt|C|CUSTOM
 #203|Abrade|C|CUSTOM
-#204|Chaos Defiler|C|CUSTOM
-#205|Stoneforge Mystic|C|CUSTOM
-#206|Baloth Prime|C|CUSTOM
-#207|Woodfall Primus|C|CUSTOM
-#208|Scrubland|C|CUSTOM
-#209|Wrenn and Six|C|CUSTOM
-#210|Bayou|C|CUSTOM
-#211|Once Upon a Time|C|CUSTOM
-#212|Springheart Nantuko|C|CUSTOM
-#213|Sylvan Safekeeper|C|CUSTOM
-#214|Umezawa's Jitte|C|CUSTOM
-#215|Skyclave Apparition|C|CUSTOM
-#216|Mawloc|C|CUSTOM
-#217|Karn, Scion of Urza|C|CUSTOM
-#218|Aether Spellbomb|C|CUSTOM
-#219|Dauthi Voidwalker|C|CUSTOM
-#220|Elite Spellbinder|C|CUSTOM
-#221|Containment Priest|C|CUSTOM
-#222|Jennifer Walters|C|CUSTOM
-#223|Six|C|CUSTOM
-#224|Chromatic Star|C|CUSTOM
-#225|Meticulous Archive|C|CUSTOM
-#226|Fanatic of Rhonas|C|CUSTOM
+#204|Stoneforge Mystic|C|CUSTOM
+#205|Woodfall Primus|C|CUSTOM
+#206|Scrubland|C|CUSTOM
+#207|Baloth Prime|C|CUSTOM
+#208|Wrenn and Six|C|CUSTOM
+#209|Bayou|C|CUSTOM
+#210|Once Upon a Time|C|CUSTOM
+#211|Springheart Nantuko|C|CUSTOM
+#212|Sylvan Safekeeper|C|CUSTOM
+#213|Skyclave Apparition|C|CUSTOM
+#214|Karn, Scion of Urza|C|CUSTOM
+#215|Agent Bishop, Man in Black|C|CUSTOM
+#216|Dauthi Voidwalker|C|CUSTOM
+#217|Elite Spellbinder|C|CUSTOM
+#218|Containment Priest|C|CUSTOM
+#219|Jennifer Walters|C|CUSTOM
+#220|Mawloc|C|CUSTOM
+#221|Stingcaster Mage|C|CUSTOM
+#222|Six|C|CUSTOM
+#223|Chromatic Star|C|CUSTOM
+#224|Meticulous Archive|C|CUSTOM
+#225|Fanatic of Rhonas|C|CUSTOM
+#226|Chaos Defiler|C|CUSTOM
 #227|Stomping Ground|C|CUSTOM
 #228|Ivora, Insatiable Heir|C|CUSTOM
 #229|Green Sun's Zenith|C|CUSTOM
 #230|Pentad Prism|C|CUSTOM
 #231|Formidable Speaker|C|CUSTOM
-#232|Pinnacle Emissary|C|CUSTOM
-#233|Magda, Brazen Outlaw|C|CUSTOM
-#234|Tersa Lightshatter|C|CUSTOM
-#235|Coveted Jewel|C|CUSTOM
-#236|Unholy Heat|C|CUSTOM
-#237|Raph & Mikey, Troublemakers|C|CUSTOM
-#238|Soul-Guide Lantern|C|CUSTOM
-#239|Tamiyo, Collector of Tales|C|CUSTOM
-#240|Emeritus of Abundance|C|CUSTOM
-#241|Through the Breach|C|CUSTOM
-#242|From the Catacombs|C|CUSTOM
-#243|Cogwork Librarian|C|CUSTOM
-#244|The Mightstone and Weakstone|C|CUSTOM
-#245|Dark Confidant|C|CUSTOM
-#246|Zuran Orb|C|CUSTOM
-#247|Hedge Maze|C|CUSTOM
-#248|Savannah|C|CUSTOM
-#249|Elegant Parlor|C|CUSTOM
-#250|Overgrown Tomb|C|CUSTOM
-#251|Council's Judgment|C|CUSTOM
-#252|Godless Shrine|C|CUSTOM
-#253|Kaldra Compleat|C|CUSTOM
-#254|Oliphaunt|C|CUSTOM
-#255|Raucous Theater|C|CUSTOM
-#256|Sentinel of the Nameless City|C|CUSTOM
-#257|Reckoner Bankbuster|C|CUSTOM
-#258|Caustic Bronco|C|CUSTOM
-#259|Seasoned Pyromancer|C|CUSTOM
-#260|Sunfall|C|CUSTOM
-#261|Legion Extruder|C|CUSTOM
-#262|Figure of Fable|C|CUSTOM
-#263|Questing Beast|C|CUSTOM
-#264|Ursine Monstrosity|C|CUSTOM
-#265|Bolas's Citadel|C|CUSTOM
-#266|Clarion Conqueror|C|CUSTOM
-#267|Lore Seeker|C|CUSTOM
-#268|Thalia, Guardian of Thraben|C|CUSTOM
-#269|Candelabra of Tawnos|C|CUSTOM
-#270|Lingering Souls|C|CUSTOM
-#271|Surrak, Elusive Hunter|C|CUSTOM
-#272|Oath of Druids|C|CUSTOM
-#273|Squandered Resources|C|CUSTOM
-#274|Commercial District|C|CUSTOM
-#275|Yawgmoth's Will|C|CUSTOM
-#276|Temple Garden|C|CUSTOM
-#277|Underground Mortuary|C|CUSTOM
-#278|Generous Ent|C|CUSTOM
-#279|Eagles of the North|C|CUSTOM
-#280|Shadowy Backstreet|C|CUSTOM
-#281|Cathar Commando|C|CUSTOM
-#282|Lush Portico|C|CUSTOM
-#283|Tendrils of Agony|C|CUSTOM
-#284|Pillage the Bog|C|CUSTOM
+#232|Tersa Lightshatter|C|CUSTOM
+#233|Coveted Jewel|C|CUSTOM
+#234|Samut, Hazoret's Champion|C|CUSTOM
+#235|Unholy Heat|C|CUSTOM
+#236|Soul-Guide Lantern|C|CUSTOM
+#237|Tamiyo, Collector of Tales|C|CUSTOM
+#238|From the Catacombs|C|CUSTOM
+#239|Emeritus of Abundance|C|CUSTOM
+#240|The Mightstone and Weakstone|C|CUSTOM
+#241|Dark Confidant|C|CUSTOM
+#242|Zuran Orb|C|CUSTOM
+#243|Hedge Maze|C|CUSTOM
+#244|Savannah|C|CUSTOM
+#245|Elegant Parlor|C|CUSTOM
+#246|Raph & Mikey, Troublemakers|C|CUSTOM
+#247|Overgrown Tomb|C|CUSTOM
+#248|Godless Shrine|C|CUSTOM
+#249|Kaldra Compleat|C|CUSTOM
+#250|Oliphaunt|C|CUSTOM
+#251|Raucous Theater|C|CUSTOM
+#252|Council's Judgment|C|CUSTOM
+#253|Sentinel of the Nameless City|C|CUSTOM
+#254|"Name Sticker" Goblin|C|CUSTOM
+#255|Carnivorous Cultivator|C|CUSTOM
+#256|Reckoner Bankbuster|C|CUSTOM
+#257|Caustic Bronco|C|CUSTOM
+#258|Sunfall|C|CUSTOM
+#259|Legion Extruder|C|CUSTOM
+#260|Figure of Fable|C|CUSTOM
+#261|Questing Beast|C|CUSTOM
+#262|Oath of Druids|C|CUSTOM
+#263|Bolas's Citadel|C|CUSTOM
+#264|Clarion Conqueror|C|CUSTOM
+#265|Thalia, Guardian of Thraben|C|CUSTOM
+#266|Candelabra of Tawnos|C|CUSTOM
+#267|Manifold Key|C|CUSTOM
+#268|Lingering Souls|C|CUSTOM
+#269|Cogwork Librarian|C|CUSTOM
+#270|Surrak, Elusive Hunter|C|CUSTOM
+#271|Ursine Monstrosity|C|CUSTOM
+#272|Commercial District|C|CUSTOM
+#273|Yawgmoth's Will|C|CUSTOM
+#274|Temple Garden|C|CUSTOM
+#275|Underground Mortuary|C|CUSTOM
+#276|Lore Seeker|C|CUSTOM
+#277|Generous Ent|C|CUSTOM
+#278|Eagles of the North|C|CUSTOM
+#279|Shadowy Backstreet|C|CUSTOM
+#280|Cathar Commando|C|CUSTOM
+#281|Lush Portico|C|CUSTOM
+#282|Tendrils of Agony|C|CUSTOM
+#283|Pillage the Bog|C|CUSTOM
+#284|Squandered Resources|C|CUSTOM
 #285|Outland Liberator|C|CUSTOM
