@@ -700,7 +700,7 @@ public class AttachAi extends SpellAbilityAi {
 
         int powerBuff = 0;
         for (StaticAbility stAb : sa.getHostCard().getStaticAbilities()) {
-            if ("Card.EquippedBy".equals(stAb.getParam("Affected")) && stAb.hasParam("AddPower")) {
+            if ("Equipped".equals(stAb.getParam("AffectedDefined")) && !stAb.hasParam("Affected") && stAb.hasParam("AddPower")) {
                 powerBuff = AbilityUtils.calculateAmount(sa.getHostCard(), stAb.getParam("AddPower"), stAb);
             }
         }
@@ -828,12 +828,7 @@ public class AttachAi extends SpellAbilityAi {
                 continue;
             }
 
-            final String affected = stAbility.getParam("Affected");
-
-            if (affected == null) {
-                continue;
-            }
-            if ((affected.contains(stCheck) || affected.contains("AttachedBy"))) {
+            if (affectsAttached(stAbility, stCheck)) {
                 totToughness += AbilityUtils.calculateAmount(attachSource, stAbility.getParam("AddToughness"), sa);
                 totPower += AbilityUtils.calculateAmount(attachSource, stAbility.getParam("AddPower"), sa);
 
@@ -1044,6 +1039,51 @@ public class AttachAi extends SpellAbilityAi {
      *            the attach source
      * @return the card
      */
+    // stCheck is EnchantedBy or EquippedBy; a static on the attached card
+    // says so through AffectedDefined$ or through the Affected$ text
+    private static boolean affectsAttached(final StaticAbility stAb, final String stCheck) {
+        final String defined = stAb.getParam("AffectedDefined");
+        if (defined != null) {
+            return defined.equals("EnchantedBy".equals(stCheck) ? "Enchanted" : "Equipped") || defined.startsWith("AttachedBy");
+        }
+        final String affected = stAb.getParam("Affected");
+        return affected != null && (affected.contains(stCheck) || affected.contains("AttachedBy"));
+    }
+
+    /**
+     * Equipment that lowers toughness and pays off when the equipped creature dies (Skullclamp:
+     * +1/-1, "whenever equipped creature dies, draw two cards"). Equipping it to one of our cheap
+     * creatures it will kill — a 1/1 token, a used-up utility creature, something about to die
+     * anyway — is a card-draw engine, so prefer the least valuable such creature.
+     * Returns null when this isn't such equipment or nothing is worth sacrificing.
+     */
+    private static Card chooseDiesForValueFodder(final Player ai, final List<Card> list, final Card attachSource) {
+        if (!attachSource.isEquipment()) {
+            return null;
+        }
+        final boolean paysOffOnDeath = attachSource.getTriggers().stream().anyMatch(t -> t.getMode() == TriggerType.ChangesZone
+                && "Battlefield".equals(t.getParam("Origin")) && "Graveyard".equals(t.getParam("Destination"))
+                && t.getParamOrDefault("ValidCard", "").contains("EquippedBy"));
+        if (!paysOffOnDeath) {
+            return null;
+        }
+        int toughnessMod = 0;
+        for (final StaticAbility stAb : attachSource.getStaticAbilities()) {
+            if (stAb.checkMode(StaticAbilityMode.Continuous) && stAb.hasParam("AddToughness")) {
+                toughnessMod += AbilityUtils.calculateAmount(attachSource, stAb.getParam("AddToughness"), stAb);
+            }
+        }
+        if (toughnessMod >= 0) {
+            return null;
+        }
+        final int tgh = toughnessMod;
+        final List<Card> fodder = CardLists.filter(list, c -> c.isCreature() && c.getController().equals(ai)
+                && c.getNetToughness() + tgh <= 0
+                && (c.isToken() || ComputerUtilCard.evaluateCreature(c) <= 150
+                    || ComputerUtil.predictCreatureWillDieThisTurn(ai, c, null, false)));
+        return fodder.isEmpty() ? null : ComputerUtilCard.getWorstCreatureAI(fodder);
+    }
+
     private static Card attachAIPumpPreference(final Player ai, final SpellAbility sa, final List<Card> list, final boolean mandatory, final Card attachSource) {
         // AI For choosing a Card to Pump
         Card card = null;
@@ -1141,12 +1181,7 @@ public class AttachAi extends SpellAbilityAi {
                 continue;
             }
 
-            final String affected = stAbility.getParam("Affected");
-
-            if (affected == null) {
-                continue;
-            }
-            if (affected.contains(stCheck) || affected.contains("AttachedBy")) {
+            if (affectsAttached(stAbility, stCheck)) {
                 totToughness += AbilityUtils.calculateAmount(attachSource, stAbility.getParam("AddToughness"), stAbility);
                 totPower += AbilityUtils.calculateAmount(attachSource, stAbility.getParam("AddPower"), stAbility);
 
@@ -1340,6 +1375,13 @@ public class AttachAi extends SpellAbilityAi {
 
         // Filter AI-specific targets if provided
         prefList = ComputerUtil.filterAITgts(sa, aiPlayer, prefList, true);
+
+        // Skullclamp onto a creature it kills: do it every time it's available (even several times a
+        // turn), skipping the "only move equipment to a better creature / once per turn" checks below.
+        final Card fodder = chooseDiesForValueFodder(aiPlayer, prefList, attachSource);
+        if (fodder != null) {
+            return fodder;
+        }
 
         Card c = attachGeneralAI(aiPlayer, sa, prefList, mandatory, attachSource, sa.getParam("AILogic"));
 

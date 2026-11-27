@@ -9,6 +9,7 @@ import com.google.common.eventbus.Subscribe;
 import forge.LobbyPlayer;
 import forge.StaticData;
 import forge.ai.AiProfileUtil;
+import forge.deck.Deck;
 import forge.game.*;
 import forge.game.event.GameEvent;
 import forge.game.event.GameEventSubgameEnd;
@@ -18,8 +19,10 @@ import forge.game.event.IGameEventVisitor;
 import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
+import forge.gamemodes.limited.BoosterDraft;
+import forge.gamemodes.limited.ReadDraftRankings;
 import forge.gamemodes.net.NetworkGameEventListener;
-import forge.gamemodes.net.server.FServerManager;
+import forge.gamemodes.net.server.HostingServer;
 import forge.item.PaperCard;
 import forge.gamemodes.quest.QuestController;
 import forge.gui.FThreads;
@@ -104,10 +107,37 @@ public class HostedMatch {
     public void startMatch(final GameType gameType, final Set<GameType> appliedVariants, final List<RegisteredPlayer> players, final RegisteredPlayer human, final IGuiGame gui) {
         startMatch(getDefaultRules(gameType), appliedVariants, players, human, gui);
     }
-    public void startMatch(final GameType gameType, final Set<GameType> appliedVariants, final List<RegisteredPlayer> players, final RegisteredPlayer human, final IGuiGame gui, final List<PaperCard> cubeCardPool) {
+    /** Match from a cube draft: cubeName (the deck's "cube" draft note, may be null) supplies the
+     *  cube's card pool (Booster Tutor) and draft rankings (in-game AI card choices) to the rules. */
+    public void startMatch(final GameType gameType, final Set<GameType> appliedVariants, final List<RegisteredPlayer> players, final RegisteredPlayer human, final IGuiGame gui, final String cubeName) {
         final GameRules rules = getDefaultRules(gameType);
-        rules.setCubeCardPool(cubeCardPool);
+        applyCube(rules, cubeName);
         startMatch(rules, appliedVariants, players, human, gui);
+    }
+
+    private static void applyCube(final GameRules rules, final String cubeName) {
+        if (cubeName == null) {
+            return;
+        }
+        final Deck cubeDeck = FModel.getDecks().getCubes().get(cubeName);
+        if (cubeDeck == null) {
+            return;
+        }
+        final List<PaperCard> pool = cubeDeck.getMain().toFlatList();
+        rules.setCubeCardPool(pool);
+
+        final String rankingsFile = BoosterDraft.getCustomRankingsFileName(cubeName);
+        if (rankingsFile != null) {
+            final ReadDraftRankings rankings = new ReadDraftRankings(rankingsFile);
+            final Map<String, Double> byName = new HashMap<>();
+            for (PaperCard pc : pool) {
+                final Double rank = rankings.getRanking(pc.getName(), "CUSTOM");
+                if (rank != null) {
+                    byName.put(pc.getName(), rank);
+                }
+            }
+            rules.setCubeDraftRankings(byName);
+        }
     }
     public void startMatch(final GameType gameType, final Set<GameType> appliedVariants, final List<RegisteredPlayer> players, final Map<RegisteredPlayer, IGuiGame> guis) {
         startMatch(getDefaultRules(gameType), appliedVariants, players, guis, null);
@@ -168,9 +198,6 @@ public class HostedMatch {
         game = match.createGame();
         game.EXPERIMENTAL_RESTORE_SNAPSHOT = FModel.getPreferences().getPrefBoolean(FPref.MATCH_EXPERIMENTAL_RESTORE);
         game.AI_TIMEOUT = FModel.getPreferences().getPrefInt(FPref.MATCH_AI_TIMEOUT);
-        // Android API 31 and above can use completeOnTimeout -> CompletableFuture:
-        //https://developer.android.com/reference/java/util/concurrent/CompletableFuture#completeOnTimeout(T,%20long,%20java.util.concurrent.TimeUnit)
-        game.AI_CAN_USE_TIMEOUT = !GuiBase.isAndroid() || GuiBase.getAndroidAPILevel() > 30;
 
         StaticData.instance().setSourceImageForClone(FModel.getPreferences().getPrefBoolean(FPref.UI_CLONE_MODE_SOURCE));
 
@@ -189,7 +216,7 @@ public class HostedMatch {
         // (It still subscribes to the Match bus for UiEvent sounds like blocker assignment.)
 
         // This logs game actions to NetworkLogConfig for debugging network games
-        if (FServerManager.getInstance().isHosting()) {
+        if (HostingServer.isHosting()) {
             game.subscribeToEvents(new NetworkGameEventListener());
         }
 
@@ -230,7 +257,7 @@ public class HostedMatch {
                 gui.setGameView(gameView);
                 gui.setOriginalGameController(p.getView(), humanController);
 
-                if (gui instanceof forge.gamemodes.net.server.RemoteClientGuiGame ngg) {
+                if (gui instanceof forge.gamemodes.net.ProtocolGuiGame ngg) {
                     forge.gui.control.GameEventForwarder forwarder = new forge.gui.control.GameEventForwarder(gui);
                     ngg.setForwarder(forwarder);
                     game.subscribeToEvents(forwarder);
@@ -253,7 +280,7 @@ public class HostedMatch {
         // players' InputQueues. This ensures events are flushed on the game thread
         // before it blocks for input (e.g. host plays a land and retains priority).
         for (PlayerControllerHuman hc : humanControllers) {
-            if (hc.getGui() instanceof forge.gamemodes.net.server.RemoteClientGuiGame ngg) {
+            if (hc.getGui() instanceof forge.gamemodes.net.ProtocolGuiGame ngg) {
                 forge.gui.control.GameEventForwarder fwd = ngg.getForwarder();
                 if (fwd != null) {
                     for (PlayerControllerHuman allHc : humanControllers) {
@@ -309,7 +336,7 @@ public class HostedMatch {
             // Flush any buffered game events to remote clients so they receive
             // GameEventGameOutcome and GameEventGameFinished before we proceed.
             for (PlayerControllerHuman hc : humanControllers) {
-                if (hc.getGui() instanceof forge.gamemodes.net.server.RemoteClientGuiGame ngg) {
+                if (hc.getGui() instanceof forge.gamemodes.net.ProtocolGuiGame ngg) {
                     forge.gui.control.GameEventForwarder fwd = ngg.getForwarder();
                     if (fwd != null) {
                         fwd.flush();
@@ -379,7 +406,7 @@ public class HostedMatch {
         game = null;
 
         for (final PlayerControllerHuman humanController : humanControllers) {
-            if (humanController.getGui() instanceof forge.gamemodes.net.server.RemoteClientGuiGame ngg) {
+            if (humanController.getGui() instanceof forge.gamemodes.net.ProtocolGuiGame ngg) {
                 forge.gui.control.GameEventForwarder fwd = ngg.getForwarder();
                 if (fwd != null) {
                     for (PlayerControllerHuman allHc : humanControllers) {
@@ -438,7 +465,7 @@ public class HostedMatch {
         @Override
         public Void visit(final UiEventBlockerAssigned event) {
             for (final PlayerControllerHuman humanController : humanControllers) {
-                humanController.getGui().updateSingleCard(event.blocker());
+                humanController.getGui().updateCard(event.blocker());
             }
             return null;
         }
@@ -446,7 +473,7 @@ public class HostedMatch {
         @Override
         public Void visit(final UiEventAttackerDeclared event) {
             for (final PlayerControllerHuman humanController : humanControllers) {
-                humanController.getGui().updateSingleCard(event.attacker());
+                humanController.getGui().updateCard(event.attacker());
             }
             return null;
         }
