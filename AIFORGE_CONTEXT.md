@@ -13,6 +13,13 @@ for a Pixel 9 Pro XL. Hand this file to Claude Code on desktop or laptop as star
   (`aiforge-custom-synced`, July, folded into aiforge-custom; has an old uncommitted rankings edit).
 - **Laptop:** `C:\Users\billy\Documents\forge`. `git pull` before building there — an old checkout
   will push old cube files to the phone.
+- **Keep one line of history: push after every change** (desktop and laptop), and on the other machine
+  `git pull` (fast-forward) before building or merging. 2026-11-29: the desktop's last 10 commits
+  were never pushed; the laptop merged upstream into the stale GitHub branch, built the phone from it
+  (old cube, no replay fixes), and that merge also kept the fork's old copy of parts of
+  `ChangeZoneAi` (dropping upstream's newer Ugin's Labyrinth / Intuition code). Fixed by redoing the
+  upstream merge on the desktop branch and merging the laptop branch with `-s ours` plus a
+  cherry-pick of its one real change (69c5fd9).
 - **Inputs (not in git), desktop `C:\Users\billy\Downloads`:** CubeCobra exports `AIForge (N).dck`
   (highest N = newest), 17lands exports `card-ratings-YYYY-MM-DD.csv`.
 - **Tools (in git), `forge-gui-android/tools/`:** `update_cube.py` (apply a CubeCobra export),
