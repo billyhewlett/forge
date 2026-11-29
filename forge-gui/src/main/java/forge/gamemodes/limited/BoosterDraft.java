@@ -728,9 +728,10 @@ public class BoosterDraft implements IBoosterDraft {
     }
 
     /**
-     * Redo a recorded draft: same packs and random effects. The human's recorded picks are offered
-     * one by one ({@link #getReplayPick()}); picking anything else takes over and the draft goes on
-     * live from there. Only cube (custom) drafts can be rebuilt. Returns null if it can't be replayed.
+     * Redo a recorded draft from the first pick: same packs and random effects. While the pack in
+     * front of the human matches last time, the pick made then is offered ({@link #getReplayPick()});
+     * the human always chooses, and the AIs react to what is actually passed. Only cube (custom)
+     * drafts can be rebuilt. Returns null if it can't be replayed.
      */
     public static BoosterDraft createReplay(final DraftRecord rec) {
         if (rec == null || rec.getPacks().isEmpty()) {
@@ -778,9 +779,28 @@ public class BoosterDraft implements IBoosterDraft {
         return record;
     }
 
-    /** The recorded human pick for the current pick while replaying, or null when playing live. */
+    /**
+     * While replaying: the pick made at this point last time, as long as the pack in front of the
+     * human is the same pack as last time (also after picking differently, until the packs diverge).
+     * Null when live, past the end of the recording, or when the pack differs.
+     */
     public DraftRecord.Pick getReplayPick() {
-        return replay != null && replayIndex < replay.getPicks().size() ? replay.getPicks().get(replayIndex) : null;
+        if (replay == null || replayIndex >= replay.getPicks().size()) {
+            return null;
+        }
+        DraftRecord.Pick p = replay.getPicks().get(replayIndex);
+        if (p.pack != null) {
+            DraftPack current = this.localPlayer.nextChoice();
+            if (current == null || !p.pack.equals(DraftRecord.packNames(current))) {
+                return null;
+            }
+        }
+        return p;
+    }
+
+    /** True while a recording is being replayed (even once the packs differ from last time). */
+    public boolean isReplaying() {
+        return replay != null && replayIndex < replay.getPicks().size();
     }
 
     /** Recorded picks applied so far in a replay (index of the next one). */
@@ -792,16 +812,6 @@ public class BoosterDraft implements IBoosterDraft {
         return replay == null ? 0 : replay.getPicks().size();
     }
 
-    private int autoReplayUntil = 0;
-
-    /** While replaying, the UI applies recorded picks by itself until this many have been made. */
-    public int getAutoReplayUntil() {
-        return autoReplayUntil;
-    }
-
-    public void setAutoReplayUntil(int picks) {
-        this.autoReplayUntil = picks;
-    }
 
     /** Stop following the recording; from here on the draft is live. */
     public void takeOver() {
@@ -1004,14 +1014,14 @@ public class BoosterDraft implements IBoosterDraft {
         recordDraftPick(thisBooster, c);
 
         DraftRecord.Pick expected = getReplayPick();
-        if (expected != null) {
-            if (!expected.isSkip() && expected.cardName.equals(c.getName())) {
-                replayIndex++;
+        if (replay != null) {
+            if (expected != null && expected.pack == null && (expected.isSkip() || !expected.cardName.equals(c.getName()))) {
+                takeOver(); // old recording without packs: a different choice ends the replay
             } else {
-                takeOver(); // a different choice: the draft goes live from here
+                replayIndex++; // pick N of the replay lines up with pick N of the recording
             }
         }
-        record.addPick(c, section, this.localPlayer.cogworkLibrarianActivatedByUI);
+        record.addPick(c, section, this.localPlayer.cogworkLibrarianActivatedByUI, thisBooster);
 
         boolean passPack = this.localPlayer.draftCard(c, section);
         if (passPack) {
@@ -1032,13 +1042,8 @@ public class BoosterDraft implements IBoosterDraft {
     @Override
     public void skipChoice() {
         this.localPlayer.debugPrint("Skipped pick.");
-        DraftRecord.Pick expected = getReplayPick();
-        if (expected != null) {
-            if (expected.isSkip()) {
-                replayIndex++;
-            } else {
-                takeOver();
-            }
+        if (replay != null) {
+            replayIndex++;
         }
         record.addSkip();
         this.passPacks();

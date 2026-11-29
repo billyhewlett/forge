@@ -85,20 +85,28 @@ public class DraftReplayTest extends AITest {
         AssertJUnit.assertEquals(picks, runDraft(replay2, (pack, n) -> named(pack, replay2.getReplayPick().cardName)));
         AssertJUnit.assertEquals(originalAi, aiPools(replay2));
 
-        // take over at pick 10: first 10 picks follow the recording, then a different card
+        // pick something else at pick 10: the next pack still comes from a seat our different pick
+        // hasn't reached yet, so it's the same pack as last time and last time's pick is still offered;
+        // whenever it's offered, it's in the pack
         BoosterDraft redo = BoosterDraft.createReplay(rec);
+        List<Boolean> offered = new ArrayList<>();
         List<String> redone = runDraft(redo, (pack, n) -> {
+            DraftRecord.Pick last = redo.getReplayPick();
+            offered.add(last != null);
+            if (last != null) {
+                AssertJUnit.assertEquals(picks.get(n), last.cardName);
+                AssertJUnit.assertTrue(pack.stream().anyMatch(c -> c.getName().equals(last.cardName)));
+            }
             if (n < 10) {
-                return named(pack, redo.getReplayPick().cardName);
+                return named(pack, last.cardName);
             }
             if (n == 10) {
-                String old = redo.getReplayPick().cardName;
-                return pack.stream().filter(c -> !c.getName().equals(old)).findFirst().orElse(pack.get(0));
+                return pack.stream().filter(c -> !c.getName().equals(last.cardName)).findFirst().orElse(pack.get(0));
             }
-            AssertJUnit.assertNull("live after taking over", redo.getReplayPick());
             return pack.get(0);
         });
         AssertJUnit.assertEquals(picks.subList(0, 10), redone.subList(0, 10));
+        AssertJUnit.assertTrue("same pack right after a different pick", offered.get(11));
         // (the redo may have a different number of picks: e.g. who drafts Lore Seeker can change)
         // the redo has its own recording, which can be replayed in turn
         AssertJUnit.assertEquals(redone.size(), redo.getRecord().getPicks().size());

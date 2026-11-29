@@ -133,13 +133,6 @@ public class LoadDraftScreen extends LaunchScreen {
                     REPLAY_DRAFT));
             return;
         }
-        final Integer upTo = SGuiChoose.getInteger("Replay your original picks automatically through pick # "
-                + "(0 = stop at the first pick). After that, tap your old pick (highlighted) to keep it, "
-                + "or any other card to take over.", 0, draft.getReplayLength());
-        if (upTo == null) {
-            return;
-        }
-        draft.setAutoReplayUntil(upTo);
         FThreads.invokeInEdtLater(() -> Forge.openScreen(new DraftingProcessScreen(draft, FDeckEditor.EditorConfigDraft)));
     }
 

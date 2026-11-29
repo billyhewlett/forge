@@ -2411,8 +2411,9 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
             }
             DraftRecord.Pick replayPick = draft.getReplayPick();
             if (replayPick != null) {
-                lblPackN = lblPackN + " - replay " + (draft.getReplayIndex() + 1) + "/" + draft.getReplayLength()
-                        + (replayPick.isSkip() ? "" : ": you took " + replayPick.cardName);
+                lblPackN = lblPackN + " - last time you took " + replayPick.cardName;
+            } else if (draft.isReplaying()) {
+                lblPackN = lblPackN + " - not the same pack as last time";
             }
             caption = lblPackN;
             cardManager.setCaption(lblPackN);
@@ -2458,24 +2459,11 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
             this.updateCaption();
             cardManager.setEnabled(true);
 
-            // Replaying a recorded draft: apply the old pick automatically up to the chosen pick,
-            // then highlight it. Picking anything else takes over (BoosterDraft.setChoice).
+            // Replaying a recorded draft: highlight last time's pick while this pack is the same pack
             DraftRecord.Pick replayPick = draft.getReplayPick();
             if (replayPick != null && !replayPick.isSkip() && !draftingFaceDown) {
-                PaperCard recorded = pool.toFlatList().stream()
-                        .filter(c -> c.getName().equals(replayPick.cardName)).findFirst().orElse(null);
-                if (recorded == null) {
-                    draft.takeOver(); // the recording no longer matches this pack: go live
-                    this.updateCaption();
-                } else if (draft.getReplayIndex() < draft.getAutoReplayUntil()) {
-                    if (replayPick.cogwork) {
-                        getDraftPlayer().cogworkLibrarianActivatedByUI = true;
-                    }
-                    DeckSectionPage page = parentScreen.getPageForSection(replayPick.section);
-                    moveCard(recorded, page != null ? page : parentScreen.getPageForSection(DeckSection.Sideboard));
-                } else {
-                    cardManager.setSelectedItem(recorded);
-                }
+                pool.toFlatList().stream().filter(c -> c.getName().equals(replayPick.cardName)).findFirst()
+                        .ifPresent(cardManager::setSelectedItem);
             }
         }
 
