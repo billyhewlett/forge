@@ -23,6 +23,7 @@ import forge.card.DraftOptions;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckBase;
+import forge.deck.DeckFormat;
 import forge.deck.DeckSection;
 import forge.gui.util.SGuiChoose;
 import forge.gui.util.SOptionPane;
@@ -54,6 +55,8 @@ public class BoosterDraft implements IBoosterDraft {
 
     private int nextId = 0;
     public static final int N_PLAYERS = 8;
+    public static final List<DraftOptions.DoublePick> PICK_RULES = List.of(
+            DraftOptions.DoublePick.NEVER, DraftOptions.DoublePick.FIRST_PICK, DraftOptions.DoublePick.ALWAYS);
     public static final String FILE_EXT = ".draft";
 
     int podSize;
@@ -63,8 +66,6 @@ public class BoosterDraft implements IBoosterDraft {
 
     /** Whether this draft uses Commander-format deck-building rules. */
     protected boolean isCommanderDraft = false;
-    protected String freeCommanderName = null;
-    protected String impliedPartner = null;
 
     private IDraftLog draftLog = null;
 
@@ -211,9 +212,6 @@ public class BoosterDraft implements IBoosterDraft {
                             setPodSize(edition.getDraftOptions().getRecommendedPodSize());
                         }
                         doublePickDuringDraft = edition.getDraftOptions().getDoublePick();
-                        if (edition.getDraftType() == CardEdition.DraftType.Commander) {
-                            activateCommanderDraft(edition.getDraftOptions().getFreeCommander(), edition.getDraftOptions().getImpliedPartner());
-                        }
                     }
 
                     final IUnOpenedProduct product1 = block.getBooster(setCode);
@@ -342,9 +340,6 @@ public class BoosterDraft implements IBoosterDraft {
                 draft.setPodSize(edition.getDraftOptions().getRecommendedPodSize());
             }
             draft.doublePickDuringDraft = edition.getDraftOptions().getDoublePick();
-            if (edition.getDraftType() == CardEdition.DraftType.Commander) {
-                draft.activateCommanderDraft(edition.getDraftOptions().getFreeCommander(), edition.getDraftOptions().getImpliedPartner());
-            }
         }
 
         for (String booster : boosters) {
@@ -389,26 +384,23 @@ public class BoosterDraft implements IBoosterDraft {
      */
     protected LimitedPlayer createAIPlayer(final int seatingOrder) {
         if (isCommanderDraft) {
-            return new CommanderLimitedPlayerAI(seatingOrder, this, freeCommanderName, impliedPartner);
+            return new CommanderLimitedPlayerAI(seatingOrder, this);
         }
         return new LimitedPlayerAI(seatingOrder, this);
     }
 
     /**
-     * Activate commander-draft mode and replace any already-created AI players
-     * with {@link CommanderLimitedPlayerAI} instances.  Must be called before
-     * {@link #initializeBoosters()}.
-     *
-     * @param freeCmdName    name of the edition's free commander, or {@code null}
-     * @param impliedPartner
+     * Activate commander-draft mode and replace the AI players
+     * with {@link CommanderLimitedPlayerAI} instances.
      */
-    protected void activateCommanderDraft(final String freeCmdName, String impliedPartner) {
+    private void activateCommanderDraft() {
         this.isCommanderDraft = true;
-        this.freeCommanderName = (freeCmdName != null && !freeCmdName.isEmpty()) ? freeCmdName : null;
-        this.impliedPartner = impliedPartner;
-        for (int i = 1; i < this.players.size(); i++) {
-            this.players.set(i, createAIPlayer(i));
+        for (int i = 0; i < this.players.size(); i++) {
+            if (this.players.get(i) instanceof LimitedPlayerAI) {
+                this.players.set(i, createAIPlayer(i));
+            }
         }
+        this.localPlayer = players.get(0);
     }
 
     public DraftPack addBooster(CardEdition edition) {
@@ -486,6 +478,41 @@ public class BoosterDraft implements IBoosterDraft {
         return this.doublePickDuringDraft;
     }
 
+    /** The pick rule the chosen set specifies at this pod size, for marking and preselecting it. */
+    public DraftOptions.DoublePick getDefaultPicks(int podSize) {
+        return this.doublePickDuringDraft == null ? DraftOptions.DoublePick.NEVER : this.doublePickDuringDraft.resolve(podSize);
+    }
+
+    /** Asks for the pick rule with the set's own marked and preselected. Returns false if cancelled. */
+    public boolean choosePicks() {
+        final DraftOptions.DoublePick defaultPicks = getDefaultPicks(this.podSize);
+        final DraftOptions.DoublePick chosen = SGuiChoose.oneOrNone(
+                Localizer.getInstance().getMessage("lblDraftPicksPrompt"), PICK_RULES, defaultPicks,
+                rule -> markSetDefault(picksLabel(rule), rule == defaultPicks));
+        if (chosen == null) {
+            return false;
+        }
+        setDoublePick(chosen);
+        return true;
+    }
+
+    /** Display name for a resolved pick rule. */
+    public static String picksLabel(DraftOptions.DoublePick picks) {
+        final Localizer localizer = Localizer.getInstance();
+        return switch (picks == null ? DraftOptions.DoublePick.NEVER : picks) {
+            case FIRST_PICK -> localizer.getMessage("lblDraftPicksFirst");
+            case ALWAYS -> localizer.getMessage("lblDraftPicksAlways");
+            default -> localizer.getMessage("lblDraftPicksOne");
+        };
+    }
+
+    /** Mark the entry the chosen set specifies, so a player can see what it was designed for. */
+    public static String markSetDefault(String label, boolean isDefault) {
+        return isDefault
+                ? Localizer.getInstance().getMessage("lblDraftSetDefaultSuffix", label)
+                : label;
+    }
+
     /**
      * True when the pick rule gives this player another card from the pack they just
      * picked from. Call after {@link LimitedPlayer#draftCard} has counted the pick.
@@ -506,11 +533,6 @@ public class BoosterDraft implements IBoosterDraft {
     /** @return whether this draft uses Commander-format deck-building rules. */
     public boolean isCommanderDraft() {
         return isCommanderDraft;
-    }
-
-    /** @return the edition's free commander name, or {@code null} if none. */
-    public String getFreeCommanderName() {
-        return freeCommanderName;
     }
 
     @Override
@@ -669,24 +691,28 @@ public class BoosterDraft implements IBoosterDraft {
     public void initializeBoosters() {
         record.setDraftInfo(productName, cubeName, podSize);
         final List<PaperCard> opened = new ArrayList<>();
+        final List<DraftPack> packs = new ArrayList<>();
         if (replay != null) {
             // same packs, same seats, same order as the recorded draft
-            int packIdx = 0;
             for (List<PaperCard> cards : replay.getPacks()) {
-                record.addPack(cards);
-                opened.addAll(cards);
-                this.players.get(packIdx++ % this.podSize).receiveUnopenedPack(new DraftPack(new ArrayList<>(cards), nextId++));
+                packs.add(new DraftPack(new ArrayList<>(cards), nextId++));
             }
         } else {
             for (Supplier<List<PaperCard>> boosterRound : this.product) {
                 for (int i = 0; i < this.podSize; i++) {
-                    List<PaperCard> cards = boosterRound.get();
-                    record.addPack(cards);
-                    opened.addAll(cards);
-                    DraftPack pack = new DraftPack(cards, nextId++);
-                    this.players.get(i).receiveUnopenedPack(pack);
+                    packs.add(new DraftPack(boosterRound.get(), nextId++));
                 }
             }
+        }
+        for (DraftPack pack : packs) {
+            record.addPack(pack);
+            opened.addAll(pack);
+        }
+        if (DeckFormat.isCommanderDraft(packs.stream().flatMap(List::stream).collect(Collectors.toList()))) {
+            activateCommanderDraft();
+        }
+        for (int i = 0; i < packs.size(); i++) {
+            this.players.get(i % this.podSize).receiveUnopenedPack(packs.get(i));
         }
         if (cubeProduct != null) {
             // the cube cards nobody opened, in a fixed order before the seeded shuffle, so a replay

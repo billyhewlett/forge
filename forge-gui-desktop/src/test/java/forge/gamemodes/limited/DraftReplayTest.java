@@ -104,6 +104,12 @@ public class DraftReplayTest extends AITest {
         AssertJUnit.assertEquals(redone.size(), redo.getRecord().getPicks().size());
     }
 
+    private static boolean inCube(String name) {
+        forge.deck.Deck cube = forge.model.FModel.getDecks().getCubes().get(CUBE);
+        return cube.getMain().countByName(name) > 0
+                || (cube.has(DeckSection.Conspiracy) && cube.get(DeckSection.Conspiracy).countByName(name) > 0);
+    }
+
     @Test
     public void testLoreSeekerPackAlwaysComesFromTheCube() {
         BoosterDraft d = BoosterDraft.createCubeDraft(CUBE);
@@ -114,7 +120,7 @@ public class DraftReplayTest extends AITest {
             AssertJUnit.assertEquals(15, pack.size());
             for (PaperCard pc : pack) {
                 AssertJUnit.assertTrue(pc.getName() + " isn't from the cube",
-                        forge.model.FModel.getDecks().getCubes().get(CUBE).getAllCardsInASinglePool().countByName(pc.getName()) > 0);
+                        inCube(pc.getName()));
             }
         }
     }
