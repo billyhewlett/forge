@@ -47,6 +47,7 @@ public class DraftRecord {
     private String productName = "";
     private String cubeName = "";
     private int podSize;
+    private String pickRule; // DraftOptions.DoublePick name; null in recordings made before it was stored
     private final List<List<PaperCard>> packs = new ArrayList<>();
     private final List<Pick> picks = new ArrayList<>();
 
@@ -58,6 +59,11 @@ public class DraftRecord {
     public String getProductName() { return productName; }
     public String getCubeName() { return cubeName; }
     public int getPodSize() { return podSize; }
+    public String getPickRule() { return pickRule; }
+
+    void setPickRule(String pickRule) {
+        this.pickRule = pickRule;
+    }
     public List<List<PaperCard>> getPacks() { return packs; }
     public List<Pick> getPicks() { return picks; }
 
@@ -93,6 +99,7 @@ public class DraftRecord {
     DraftRecord copyWithoutPicks() {
         DraftRecord copy = new DraftRecord(seed);
         copy.setDraftInfo(productName, cubeName, podSize);
+        copy.pickRule = pickRule;
         return copy;
     }
 
@@ -116,6 +123,9 @@ public class DraftRecord {
         lines.add("product" + SEP + productName);
         lines.add("cube" + SEP + cubeName);
         lines.add("pod" + SEP + podSize);
+        if (pickRule != null) {
+            lines.add("picks" + SEP + pickRule);
+        }
         for (List<PaperCard> pack : packs) {
             StringBuilder sb = new StringBuilder("pack");
             for (PaperCard pc : pack) {
@@ -147,6 +157,7 @@ public class DraftRecord {
                 case "product": r.productName = parts[1]; break;
                 case "cube": r.cubeName = parts[1]; break;
                 case "pod": r.podSize = Integer.parseInt(parts[1]); break;
+                case "picks": r.pickRule = parts[1]; break;
                 case "pack":
                     List<PaperCard> pack = new ArrayList<>();
                     for (int i = 1; i < parts.length; i++) {

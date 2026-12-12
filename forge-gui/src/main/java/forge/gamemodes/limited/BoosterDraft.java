@@ -471,6 +471,7 @@ public class BoosterDraft implements IBoosterDraft {
 
     public void setDoublePick(DraftOptions.DoublePick doublePick) {
         this.doublePickDuringDraft = doublePick;
+        record.setPickRule(doublePick == null ? null : doublePick.name());
     }
 
     /** The pick rule as the set declared it, before resolving against a pod size. */
@@ -748,6 +749,10 @@ public class BoosterDraft implements IBoosterDraft {
         draft.productName = cube.getName();
         draft.setupCustomDraft(cube);
         draft.setPodSize(rec.getPodSize());
+        if (rec.getPickRule() != null) {
+            // same pick rule as last time (one card, two on the first pick, or always two)
+            draft.setDoublePick(DraftOptions.DoublePick.valueOf(rec.getPickRule()));
+        }
         draft.initializeBoosters();
         return draft;
     }

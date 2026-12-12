@@ -122,6 +122,11 @@ public class LoadDraftScreen extends LaunchScreen {
         y += labelHeight + FDeckChooser.PADDING;
     }
 
+    @Override
+    protected String getStartLabel() {
+        return REPLAY_DRAFT.equals(cbMode.getSelectedItem()) ? "Redraft" : null;
+    }
+
     /** Redo a saved draft from its recording: same packs; your old picks are replayed until you take over. */
     private void replayDraft(final String draftName) {
         final DraftRecord rec = DraftRecord.load(draftName);
@@ -133,7 +138,11 @@ public class LoadDraftScreen extends LaunchScreen {
                     REPLAY_DRAFT));
             return;
         }
-        FThreads.invokeInEdtLater(() -> Forge.openScreen(new DraftingProcessScreen(draft, FDeckEditor.EditorConfigDraft)));
+        FThreads.invokeInEdtLater(() -> {
+            // back to playing mode: when you return here to play the redraft, Start plays it
+            cbMode.setSelectedIndex(0);
+            Forge.openScreen(new DraftingProcessScreen(draft, FDeckEditor.EditorConfigDraft));
+        });
     }
 
     @Override
@@ -160,7 +169,8 @@ public class LoadDraftScreen extends LaunchScreen {
             }
 
             if (REPLAY_DRAFT.equals(cbMode.getSelectedItem())) {
-                replayDraft(humanDeck.getName());
+                final String recording = humanDeck.getDeck().getDraftNotes().get("replay");
+                replayDraft(recording != null ? recording : humanDeck.getName());
                 return;
             }
 

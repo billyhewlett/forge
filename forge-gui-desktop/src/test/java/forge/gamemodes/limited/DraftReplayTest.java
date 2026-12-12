@@ -55,6 +55,56 @@ public class DraftReplayTest extends AITest {
         return pools;
     }
 
+    private static DraftRecord saveAndLoad(BoosterDraft d) throws Exception {
+        File f = File.createTempFile("draftreplay", ".txt");
+        f.deleteOnExit();
+        d.getRecord().save(f);
+        return DraftRecord.load(f);
+    }
+
+    /** Draft, redraft (diverging at pick 12), save, then redraft that redraft again: each step replays exactly. */
+    private void draftRedraftRedraftAgain(forge.card.DraftOptions.DoublePick rule) throws Exception {
+        BoosterDraft original = BoosterDraft.createCubeDraft(CUBE);
+        if (rule != null) {
+            original.setDoublePick(rule);
+        }
+        List<String> picks = runDraft(original, (pack, n) -> pack.get(pack.size() - 1));
+        DraftRecord rec = saveAndLoad(original);
+        AssertJUnit.assertEquals(rule == null ? null : rule.name(), rec.getPickRule());
+
+        BoosterDraft redraft = BoosterDraft.createReplay(rec);
+        List<String> redrafted = runDraft(redraft, (pack, n) -> {
+            DraftRecord.Pick last = redraft.getReplayPick();
+            if (n < 12) {
+                AssertJUnit.assertNotNull("pick " + n + " offered", last);
+                return named(pack, last.cardName);
+            }
+            return pack.get(0);
+        });
+        AssertJUnit.assertEquals(picks.subList(0, 12), redrafted.subList(0, 12));
+        List<String> redraftAi = aiPools(redraft);
+
+        DraftRecord rec2 = saveAndLoad(redraft);
+        BoosterDraft again = BoosterDraft.createReplay(rec2);
+        List<String> againPicks = runDraft(again, (pack, n) -> {
+            DraftRecord.Pick last = again.getReplayPick();
+            AssertJUnit.assertNotNull("pick " + n + " offered when following exactly", last);
+            return named(pack, last.cardName);
+        });
+        AssertJUnit.assertEquals(redrafted, againPicks);
+        AssertJUnit.assertEquals("AI picks replay identically", redraftAi, aiPools(again));
+    }
+
+    @Test
+    public void testDraftRedraftSaveRedraftAgain() throws Exception {
+        draftRedraftRedraftAgain(null);
+    }
+
+    @Test
+    public void testDraftRedraftSaveRedraftAgainWithTwoPicks() throws Exception {
+        draftRedraftRedraftAgain(forge.card.DraftOptions.DoublePick.ALWAYS);
+    }
+
     @Test
     public void testReplayReproducesDraftAndTakeOverGoesLive() throws Exception {
         BoosterDraft original = BoosterDraft.createCubeDraft(CUBE);

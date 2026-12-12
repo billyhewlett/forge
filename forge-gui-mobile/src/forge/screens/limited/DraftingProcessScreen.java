@@ -118,6 +118,10 @@ public class DraftingProcessScreen extends FDeckEditor {
         if (draft.getCubeName() != null) {
             humanDeck.getDraftNotes().put("cube", draft.getCubeName());
         }
+        if (!isQuestDraft() && !name.contains("|")) { // "|" separates draft notes
+            // which recording belongs to this draft, so it can be redrafted even if the deck is renamed
+            humanDeck.getDraftNotes().put("replay", name);
+        }
         finishedDraft.setHumanDeck(humanDeck);
         finishedDraft.addAiDecks(computer);
 

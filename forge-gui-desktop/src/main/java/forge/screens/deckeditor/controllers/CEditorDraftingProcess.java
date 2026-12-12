@@ -263,6 +263,10 @@ public class CEditorDraftingProcess extends ACEditorBase<PaperCard, DeckGroup> i
         if (boosterDraft.getCubeName() != null) {
             humanDeck.getDraftNotes().put("cube", boosterDraft.getCubeName());
         }
+        if (boosterDraft instanceof BoosterDraft && !finishedDraft.getName().contains("|")) { // "|" separates draft notes
+            // which recording belongs to this draft, so it can be redrafted even if the deck is renamed
+            humanDeck.getDraftNotes().put("replay", finishedDraft.getName());
+        }
         finishedDraft.setHumanDeck(humanDeck);
         finishedDraft.addAiDecks(computer);
 
