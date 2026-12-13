@@ -2911,6 +2911,12 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public String chooseCardName(final SpellAbility sa, final Predicate<ICardFace> cpp, final String valid,
                                  final String message) {
+        if (sa.getHostCard() != null && sa.getHostCard().getState(CardStateName.Original).hasKeyword(Keyword.HIDDEN_AGENDA)) {
+            final String fromDeck = chooseHiddenAgendaNameFromDeck(sa, valid, message);
+            if (fromDeck != null) {
+                return fromDeck;
+            }
+        }
         while (true) {
             final ICardFace cardFace = chooseSingleCardFace(sa, message, cpp, sa.getHostCard().getName());
             if (cardFace == null)
@@ -2925,6 +2931,45 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 return cardFace.getName();
             }
         }
+    }
+
+    /**
+     * Hidden agenda (e.g. Double Stroke): offer the cards in your own deck that the agenda cares about,
+     * key card first (by cube draft rank, then mana value), so you don't have to remember and type
+     * what you drafted. Returns null when nothing fits or you choose "Other card...".
+     */
+    private String chooseHiddenAgendaNameFromDeck(final SpellAbility sa, final String valid, final String message) {
+        final Card host = sa.getHostCard();
+        final String logic = host.getSVar("AgendaLogic");
+        String relevant = valid;
+        if (logic.contains("Spell")) {
+            relevant = "Card.Instant,Card.Sorcery";
+        } else if (logic.contains("Creature")) {
+            relevant = "Creature";
+        }
+        CardCollection deck = new CardCollection(player.getCardsIn(ZoneType.Library));
+        deck.addAll(player.getCardsIn(ZoneType.Hand));
+        deck = CardLists.getValidCards(deck, valid.split(","), host.getController(), host, sa);
+        deck = CardLists.getValidCards(deck, relevant.split(","), host.getController(), host, sa);
+        final forge.game.GameRules rules = getGame().getRules();
+        final List<CardFaceView> choices = deck.stream()
+                .sorted(Comparator.comparingDouble((Card c) -> {
+                            Double r = rules.getCubeDraftRanking(c.getName());
+                            return r == null ? 2.0 : r;
+                        })
+                        .thenComparing(Comparator.comparingInt((Card c) -> c.getCMC()).reversed())
+                        .thenComparing((Card c) -> c.getName()))
+                .map(c -> c.getName())
+                .distinct()
+                .map(n -> new CardFaceView(n, n))
+                .collect(Collectors.toList());
+        if (choices.isEmpty()) {
+            return null;
+        }
+        final CardFaceView other = new CardFaceView("Other card...", "Other card...");
+        choices.add(other);
+        final CardFaceView chosen = getGui().one(message + " (from your deck, key card first)", choices);
+        return chosen == null || chosen.equals(other) ? null : chosen.getName();
     }
 
     @Override
