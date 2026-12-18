@@ -45,7 +45,14 @@ for a Pixel 9 Pro XL. Hand this file to Claude Code on desktop or laptop as star
 
 ## Workflow: cube changes (new CubeCobra export)
 
-Run from the checkout root; the user downloads the export from CubeCobra into Downloads.
+Run from the checkout root. The user either downloads the export into Downloads, or just says
+the list at https://cubecobra.com/cube/list/AIForge is updated — then fetch it directly (public
+cube, no login). The `primary=Elo` sort is required: the plain download is color-sorted, and the
+rerank needs ELO order (worst first, same as the manual export):
+
+```bash
+curl -sSL -o AIForge-elo.dck "https://cubecobra.com/cube/download/forge/AIForge?primary=Elo&secondary=Unsorted&tertiary=Unsorted&quaternary=Unsorted&showother=false"
+```
 
 1. `python forge-gui-android/tools/update_cube.py "C:/Users/billy/Downloads/AIForge (N).dck"`
    - New cards get their **original-art printing** automatically (earliest core/expansion set,
@@ -54,8 +61,9 @@ Run from the checkout root; the user downloads the export from CubeCobra into Do
      already in the cube** (those printings were hand-fixed for art — Sol Ring 3ED, Thoughtseize LRW,
      original shocklands etc. — and the export silently reverts them). New cards get the export's
      printing. Never copy the export over `AIForge.dck` wholesale.
-   - Prints adds/removes and any name with no `Name:` match in cardsfolder. `White Tower of
-     Ecthelion` is expected (flavor name, already in `FLAVOR_NAMES`). Anything else: either add it
+   - Prints adds/removes and any name with no `Name:` match in cardsfolder. (Since 2026-12-17
+     the CubeCobra list has Karakas instead of its flavor name White Tower of Ecthelion, so none is
+     expected.) For any: either add it
      to `FLAVOR_NAMES` in `rerank.py` or the card isn't in Forge yet (then update upstream first).
 2. Rerank (next section) — the export's order *is* the ELO baseline, so always rerank after a cube
    change, using the same new export.
