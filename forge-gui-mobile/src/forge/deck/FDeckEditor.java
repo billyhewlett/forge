@@ -16,6 +16,7 @@ import forge.game.GameLog;
 import forge.game.GameLogEntryType;
 import forge.game.GameType;
 import forge.gamemodes.limited.BoosterDraft;
+import forge.gamemodes.limited.DraftRecord;
 import forge.gamemodes.limited.DraftPack;
 import forge.gamemodes.limited.IDraftLog;
 import forge.gamemodes.limited.LimitedPlayer;
@@ -348,6 +349,9 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
     public static DeckEditorConfig EditorConfigTinyLeaders = new GameTypeDeckEditorConfig(GameType.TinyLeaders,
             new FileDeckController<>(FModel.getDecks().getTinyLeaders(), Deck::new, DeckPreferences::setTinyLeadersDeck))
             .setCardFilter(DeckFormat.TinyLeaders.isLegalCardPredicate());
+    public static DeckEditorConfig EditorConfigDuelCommander = new GameTypeDeckEditorConfig(GameType.DuelCommander,
+            new FileDeckController<>(FModel.getDecks().getCommander(), Deck::new, DeckPreferences::setCommanderDeck))
+            .setCardFilter(DeckFormat.DuelCommander.isLegalCardPredicate());
 
     public static DeckEditorConfig EditorConfigBrawl = new GameTypeDeckEditorConfig(GameType.Brawl,
             new FileDeckController<>(FModel.getDecks().getBrawl(), Deck::new, DeckPreferences::setBrawlDeck))
@@ -1684,7 +1688,9 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
         }
 
         private PaperCard getPartnerableCommander(final PaperCard card) {
-            return getCommanderFormat().getPartnerableCommander(parentScreen.getDeck(), card, parentScreen.shouldEnforceConformity());
+            // Planar Conquest checks its decks' commanders whatever the setting, so it must not offer illegal partners
+            boolean enforce = parentScreen.shouldEnforceConformity() || !canEditMainCommander();
+            return getCommanderFormat().getPartnerableCommander(parentScreen.getDeck(), card, enforce);
         }
 
         protected boolean canBeSignatureSpell(final PaperCard card) {
@@ -2037,11 +2043,14 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
                         }
                         GuiChoose.oneOrNone(Forge.getLocalizer().getMessage("lblSelectPreferredArt") + " " + card.getDisplayName(), sortedOptions, result -> {
                             if (result != null) {
-                                if (result != card) {
-                                    cardManager.replaceAll(card, result);
-                                }
                                 prefs.setPreferredArt(result.getEdition(), result.getArtIndex());
                                 CardPreferences.save();
+                                if (!result.equals(card)) {
+                                    //The catalog pool holds every print of the card, so don't swap prints in it
+                                    //(that removed the shown print and exposed the next one instead of the chosen one).
+                                    //Rebuild the view instead, which applies the new preferred art.
+                                    cardManager.updateView(false, Collections.singletonList(result));
+                                }
                             }
                         });
                     }));
@@ -2408,6 +2417,12 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
             if (getDraftPlayer().hasCogworkLibrarianAvailable()) {
                 lblPackN = lblPackN + " [Cogwork Librarian active]";
             }
+            DraftRecord.Pick replayPick = draft.getReplayPick();
+            if (replayPick != null) {
+                lblPackN = lblPackN + " - last time you took " + replayPick.cardName;
+            } else if (draft.isReplaying()) {
+                lblPackN = lblPackN + " - not the same pack as last time";
+            }
             caption = lblPackN;
             cardManager.setCaption(lblPackN);
         }
@@ -2451,6 +2466,13 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
 
             this.updateCaption();
             cardManager.setEnabled(true);
+
+            // Replaying a recorded draft: highlight last time's pick while this pack is the same pack
+            DraftRecord.Pick replayPick = draft.getReplayPick();
+            if (replayPick != null && !replayPick.isSkip() && !draftingFaceDown) {
+                pool.toFlatList().stream().filter(c -> c.getName().equals(replayPick.cardName)).findFirst()
+                        .ifPresent(cardManager::setSelectedItem);
+            }
         }
 
         @Override

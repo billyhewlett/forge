@@ -31,6 +31,8 @@ import forge.screens.LoadingOverlay;
 import forge.screens.home.LoadGameMenu;
 import forge.toolbox.FComboBox;
 import forge.toolbox.FLabel;
+import forge.gamemodes.limited.BoosterDraft;
+import forge.gamemodes.limited.DraftRecord;
 import forge.toolbox.FOptionPane;
 import forge.util.Utils;
 
@@ -51,12 +53,15 @@ public class LoadDraftScreen extends LaunchScreen {
     private final GuiPrefBinders.ComboBox cbGamesInMatchBinder = new GuiPrefBinders.ComboBox(
         FPref.UI_MATCHES_PER_GAME, cbGamesInMatch);
 
+    private static final String REPLAY_DRAFT = "Replay Draft";
+
     public LoadDraftScreen() {
         super(null, LoadGameMenu.getMenu());
 
         cbMode.setFont(GAME_MODE_FONT);
         cbMode.addItem(Forge.getLocalizer().getMessage("lblGauntlet"));
         cbMode.addItem(Forge.getLocalizer().getMessage("lblSingleMatch"));
+        cbMode.addItem(REPLAY_DRAFT);
 
         lstDecks.setup(ItemManagerConfig.DRAFT_DECKS);
         lstDecks.setItemActivateHandler(event -> editSelectedDeck());
@@ -118,6 +123,29 @@ public class LoadDraftScreen extends LaunchScreen {
     }
 
     @Override
+    protected String getStartLabel() {
+        return REPLAY_DRAFT.equals(cbMode.getSelectedItem()) ? "Redraft" : null;
+    }
+
+    /** Redo a saved draft from its recording: same packs; your old picks are replayed until you take over. */
+    private void replayDraft(final String draftName) {
+        final DraftRecord rec = DraftRecord.load(draftName);
+        final BoosterDraft draft = BoosterDraft.createReplay(rec);
+        if (draft == null) {
+            FThreads.invokeInEdtLater(() -> FOptionPane.showErrorDialog(rec == null
+                    ? "This draft has no recording. Drafts are recorded from now on, so you can replay the next one."
+                    : "This draft can't be rebuilt (its cube or some of its cards are no longer available).",
+                    REPLAY_DRAFT));
+            return;
+        }
+        FThreads.invokeInEdtLater(() -> {
+            // back to playing mode: when you return here to play the redraft, Start plays it
+            cbMode.setSelectedIndex(0);
+            Forge.openScreen(new DraftingProcessScreen(draft, FDeckEditor.EditorConfigDraft));
+        });
+    }
+
+    @Override
     protected void startMatch() {
         FThreads.invokeInBackgroundThread(() -> {
             final DeckProxy humanDeck = lstDecks.getSelectedItem();
@@ -137,6 +165,12 @@ public class LoadDraftScreen extends LaunchScreen {
                     FOptionPane.showErrorDialog(
                         Forge.getLocalizer().getMessage("lblEventDeckEditOnly"),
                         Forge.getLocalizer().getMessage("lblNoOpponentsForEventDeck")));
+                return;
+            }
+
+            if (REPLAY_DRAFT.equals(cbMode.getSelectedItem())) {
+                final String recording = humanDeck.getDeck().getDraftNotes().get("replay");
+                replayDraft(recording != null ? recording : humanDeck.getName());
                 return;
             }
 

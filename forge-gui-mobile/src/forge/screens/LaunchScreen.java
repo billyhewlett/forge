@@ -46,6 +46,11 @@ public abstract class LaunchScreen extends FScreen {
     protected abstract void doLayoutAboveBtnStart(float startY, float width, float height);
     protected abstract void startMatch();
 
+    /** Text to show on the start button instead of the skin's "Start" image, or null for the usual button. */
+    protected String getStartLabel() {
+        return null;
+    }
+
     protected class StartButton extends FDisplayObject {
         private boolean pressed;
 
@@ -78,9 +83,11 @@ public abstract class LaunchScreen extends FScreen {
 
         @Override
         public void draw(Graphics g) {
-            if (Frost.isOn()) {
+            final String label = getStartLabel();
+            if (Frost.isOn() || label != null) {
                 final float w = getWidth(), h = getHeight();
-                Frost.drawButton(g, w, h * 0.6f, isHovered(), pressed, isEnabled(), Forge.getLocalizer().getMessage("lblStart"));
+                Frost.drawButton(g, w, h * 0.6f, isHovered(), pressed, isEnabled(),
+                        label != null ? label : Forge.getLocalizer().getMessage("lblStart"));
             } else if (Forge.hdstart) {
                 g.drawImage(pressed ? FSkinImage.HDBTN_START_DOWN :
                     isHovered() ? FSkinImage.HDBTN_START_OVER : FSkinImage.HDBTN_START_UP,

@@ -150,6 +150,7 @@ public class LimitedMatch {
         }
 
         hostedMatch = GuiBase.getInterface().hostMatch();
+        // a cube draft's deck notes its cube: Booster Tutor and in-game AI use the cube's pool / rankings
         final String cubeName = humanDeck.getDraftNotes().get("cube");
         hostedMatch.startMatch(gameType, gameType == GameType.CommanderDraft ? EnumSet.of(GameType.Commander) : null,
                 players, human, GuiBase.getInterface().getNewGuiGame(), cubeName);

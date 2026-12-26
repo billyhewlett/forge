@@ -13,12 +13,22 @@ for a Pixel 9 Pro XL. Hand this file to Claude Code on desktop or laptop as star
   (`aiforge-custom-synced`, July, folded into aiforge-custom; has an old uncommitted rankings edit).
 - **Laptop:** `C:\Users\billy\Documents\forge`. `git pull` before building there — an old checkout
   will push old cube files to the phone.
+- **Keep one line of history: push after every change** (desktop and laptop), and on the other machine
+  `git pull` (fast-forward) before building or merging. 2026-11-29: the desktop's last 10 commits
+  were never pushed; the laptop merged upstream into the stale GitHub branch, built the phone from it
+  (old cube, no replay fixes), and that merge also kept the fork's old copy of parts of
+  `ChangeZoneAi` (dropping upstream's newer Ugin's Labyrinth / Intuition code). Fixed by redoing the
+  upstream merge on the desktop branch and merging the laptop branch with `-s ours` plus a
+  cherry-pick of its one real change (69c5fd9).
 - **Inputs (not in git), desktop `C:\Users\billy\Downloads`:** CubeCobra exports `AIForge (N).dck`
   (highest N = newest), 17lands exports `card-ratings-YYYY-MM-DD.csv`.
 - **Tools (in git), `forge-gui-android/tools/`:** `update_cube.py` (apply a CubeCobra export),
   `rerank.py` (build `AIForgeRankings.txt`), `cube_diff.py` (describe swaps for the changelog),
   plus `build-aiforge.ps1` one level up (build/deploy).
 - **`CUBE_CHANGELOG.md`** (repo root): one entry per cube update, newest first.
+- **Upstream PRs:** `UPSTREAM_PRS.md` (repo root) — each general fix isolated as `pr/<name>` in the
+  worktree `E:\fl-upstream-prs` (cut from Card-Forge `master`), with PR text, review notes, tests,
+  and what's on hold. Not pushed / not opened yet.
 - **Desktop play (desktop PC): `E:\Forge-AIForge`** — `Forge (desktop UI).cmd` (classic Swing UI) and
   `Forge (phone-style UI).cmd` (forge-gui-mobile-dev, same UI as the phone). Its `res` is a
   **junction to `E:\fl-aiforge-v2\forge-gui\res`**, so cube/rankings/card-script changes in the repo
@@ -35,15 +45,25 @@ for a Pixel 9 Pro XL. Hand this file to Claude Code on desktop or laptop as star
 
 ## Workflow: cube changes (new CubeCobra export)
 
-Run from the checkout root; the user downloads the export from CubeCobra into Downloads.
+Run from the checkout root. The user either downloads the export into Downloads, or just says
+the list at https://cubecobra.com/cube/list/AIForge is updated — then fetch it directly (public
+cube, no login). The `primary=Elo` sort is required: the plain download is color-sorted, and the
+rerank needs ELO order (worst first, same as the manual export):
+
+```bash
+curl -sSL -o AIForge-elo.dck "https://cubecobra.com/cube/download/forge/AIForge?primary=Elo&secondary=Unsorted&tertiary=Unsorted&quaternary=Unsorted&showother=false"
+```
 
 1. `python forge-gui-android/tools/update_cube.py "C:/Users/billy/Downloads/AIForge (N).dck"`
+   - New cards get their **original-art printing** automatically (earliest core/expansion set,
+     skipping Alpha/Beta/Unlimited); `--original-art "Card"` re-picks an existing card.
    - Takes the card list and order from the export; **keeps the repo's set code for every card
      already in the cube** (those printings were hand-fixed for art — Sol Ring 3ED, Thoughtseize LRW,
      original shocklands etc. — and the export silently reverts them). New cards get the export's
      printing. Never copy the export over `AIForge.dck` wholesale.
-   - Prints adds/removes and any name with no `Name:` match in cardsfolder. `White Tower of
-     Ecthelion` is expected (flavor name, already in `FLAVOR_NAMES`). Anything else: either add it
+   - Prints adds/removes and any name with no `Name:` match in cardsfolder. (Since 2026-12-17
+     the CubeCobra list has Karakas instead of its flavor name White Tower of Ecthelion, so none is
+     expected.) For any: either add it
      to `FLAVOR_NAMES` in `rerank.py` or the card isn't in Forge yet (then update upstream first).
 2. Rerank (next section) — the export's order *is* the ELO baseline, so always rerank after a cube
    change, using the same new export.
@@ -174,7 +194,18 @@ Proclamation, Backup Plan, Double Stroke) and custom cards (Gleemox).
 
 ## Updating to latest upstream Forge (new cards)
 
-Last done 2026-10-07: `git fetch origin && git merge origin/master` (origin = Card-Forge/forge,
+**Do this on every cube update** (user's standing instruction): fetch + merge Card-Forge `master`,
+resolve, run the `forge.ai` tests + `DraftReplayTest`, then a FULL build/deploy (not `-PushOnly`) and
+rebuild the desktop jars into `E:\Forge-AIForge`.
+
+2026-11-06 merge (400 commits): conflicts were the expected ones (Commander Draft call sites +
+`CEditorDraftingProcess` tag, imports, `CardRanker` now `CardAiHints.isRemovedFromAiDecks(...)` + our
+custom-rankings condition). Upstream added "Flat Monte Carlo" AI and a test
+(`FlatMonteCarloVintageMetaTest`) asserting Flash is `AI:RemoveDeck:All`; our fork keeps Flash as
+`RemoveDeck:Random` (FlashCheater AI), so that test's Flash expectation is removed in the fork with a
+comment. Upstream's `forge.gamemodes.replay` (ReplaySession) is *game* replay, unrelated to our draft replay.
+
+Previously done 2026-10-07: `git fetch origin && git merge origin/master` (origin = Card-Forge/forge,
 billyhewlett = the fork, branch `aiforge-custom`). Expect conflicts only in our touched Java files
 (last time: `MakeCardEffect.java`, `HostedMatch.java`). Then run the full script below — it
 replaces the phone's whole `res/` so new cards, new editions and our cube files land together.

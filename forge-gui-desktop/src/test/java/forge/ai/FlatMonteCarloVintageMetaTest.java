@@ -68,10 +68,11 @@ public class FlatMonteCarloVintageMetaTest extends AITest {
      */
     @Test
     public void theRemoveDeckCardsAreMarkedAndTheCantripsAreOffered() {
+        // AIForge fork: Flash left out of this list, it is AI:RemoveDeck:Random here (FlashCheater AI plays it)
         final Player p = deal(BESEECH_STORM);
         for (final String name : new String[] { "Gitaxian Probe", "Vampiric Tutor", "Mishra's Bauble", "Urza's Bauble",
                 "Demonic Consultation", "Merchant Scroll", "Prismatic Ending", "Mindbreak Trap", "Manifold Key",
-                "Lion's Eye Diamond", "Doomsday", "Goblin Welder", "Commandeer", "Flash", "Nethergoyf" }) {
+                "Lion's Eye Diamond", "Doomsday", "Goblin Welder", "Commandeer", "Nethergoyf" }) {
             AssertJUnit.assertTrue(name, ComputerUtilCard.isCardRemAIDeck(addCardToZone(name, p, ZoneType.Hand)));
         }
         for (final String name : new String[] { "Gitaxian Probe", "Vampiric Tutor", "Mishra's Bauble", "Urza's Bauble",
@@ -119,7 +120,8 @@ public class FlatMonteCarloVintageMetaTest extends AITest {
         final Player p = deal(OATH);
         final String[] kept = { "Gitaxian Probe", "Mishra's Bauble", "Urza's Bauble", "Vampiric Tutor",
                 "Demonic Consultation", "Merchant Scroll", "Manifold Key", "Goblin Welder", "Doomsday" };
-        final String[] left = { "Prismatic Ending", "Mindbreak Trap", "Commandeer", "Flash", "Nethergoyf" };
+        // AIForge fork: Flash is AI:RemoveDeck:Random here (its FlashCheater AI plays it), so it isn't listed
+        final String[] left = { "Prismatic Ending", "Mindbreak Trap", "Commandeer", "Nethergoyf" };
         try {
             forge.card.CardAiHints.setKeptForFlatMc(AiCardLists::isFlatMcPlayable);
             for (final String name : kept) {

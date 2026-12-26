@@ -112,16 +112,21 @@ public class DraftingProcessScreen extends FDeckEditor {
 
         final DeckGroup finishedDraft = new DeckGroup(name);
         final Deck humanDeck = (Deck) getDeck().copyTo(name);
+        if (draft.isCommanderDraft()) {
+            CommanderDraftUtil.markCommanderDraftDeck(humanDeck);
+        }
         if (draft.getCubeName() != null) {
             humanDeck.getDraftNotes().put("cube", draft.getCubeName());
         }
-        if (draft.isCommanderDraft()) {
-            CommanderDraftUtil.markCommanderDraftDeck(humanDeck);
+        if (!isQuestDraft() && !name.contains("|")) { // "|" separates draft notes
+            // which recording belongs to this draft, so it can be redrafted even if the deck is renamed
+            humanDeck.getDraftNotes().put("replay", name);
         }
         finishedDraft.setHumanDeck(humanDeck);
         finishedDraft.addAiDecks(computer);
 
         if(!isQuestDraft()) {
+            draft.getRecord().save(name); // lets "Replay Draft" redo this draft
             FModel.getDecks().getDraft().add(finishedDraft);
             FDeckEditor.DECK_CONTROLLER_DRAFT.load("", name);
             DeckPreferences.setDraftDeck(name);

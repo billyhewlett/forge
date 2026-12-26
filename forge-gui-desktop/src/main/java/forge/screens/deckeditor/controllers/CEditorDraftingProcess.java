@@ -257,15 +257,22 @@ public class CEditorDraftingProcess extends ACEditorBase<PaperCard, DeckGroup> i
         Deck humanDeck = (Deck) player.getDeck().copyTo(s);
 
         humanDeck.setDraftNotes(player.getSerializedDraftNotes());
+        if (((BoosterDraft) boosterDraft).isCommanderDraft()) {
+            CommanderDraftUtil.markCommanderDraftDeck(humanDeck);
+        }
         if (boosterDraft.getCubeName() != null) {
             humanDeck.getDraftNotes().put("cube", boosterDraft.getCubeName());
         }
-        if (((BoosterDraft) boosterDraft).isCommanderDraft()) {
-            CommanderDraftUtil.markCommanderDraftDeck(humanDeck);
+        if (boosterDraft instanceof BoosterDraft && !finishedDraft.getName().contains("|")) { // "|" separates draft notes
+            // which recording belongs to this draft, so it can be redrafted even if the deck is renamed
+            humanDeck.getDraftNotes().put("replay", finishedDraft.getName());
         }
         finishedDraft.setHumanDeck(humanDeck);
         finishedDraft.addAiDecks(computer);
 
+        if (boosterDraft instanceof BoosterDraft bd) {
+            bd.getRecord().save(finishedDraft.getName()); // lets the draft be replayed
+        }
         FModel.getDecks().getDraft().add(finishedDraft);
 
         saved = true;

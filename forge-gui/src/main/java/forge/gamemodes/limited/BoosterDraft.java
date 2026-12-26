@@ -85,6 +85,14 @@ public class BoosterDraft implements IBoosterDraft {
 
     private UnOpenedProduct cubeProduct = null;
     private List<PaperCard> cubeSurplus = null;
+    private List<PaperCard> cubeCards = null; // the whole cube, for Lore Seeker once the surplus runs out
+
+    // Draft replay: what this draft records (packs, seed, human picks) so it can be redone, the
+    // seeded random source for random draft effects, and, when replaying, the record being replayed.
+    private DraftRecord record = new DraftRecord(MyRandom.getRandom().nextLong());
+    private Random draftRandom = new Random(record.getSeed());
+    private DraftRecord replay = null;
+    private int replayIndex = 0;
 
     protected final List<IUnOpenedProduct> product = new ArrayList<>();
     public static void initializeCustomDrafts() {
@@ -463,6 +471,7 @@ public class BoosterDraft implements IBoosterDraft {
 
     public void setDoublePick(DraftOptions.DoublePick doublePick) {
         this.doublePickDuringDraft = doublePick;
+        record.setPickRule(doublePick == null ? null : doublePick.name());
     }
 
     /** The pick rule as the set declared it, before resolving against a pod size. */
@@ -560,6 +569,7 @@ public class BoosterDraft implements IBoosterDraft {
     private void setupCustomDraft(final CustomLimited draft) {
         this.cubeName = draft.getCubeName();
         final ItemPool<PaperCard> dPool = draft.getCardPool();
+        this.cubeCards = dPool == null ? null : new ArrayList<>(dPool.toFlatList());
         if (dPool == null) {
             throw new RuntimeException("BoosterGenerator : deck not found");
         }
@@ -680,11 +690,24 @@ public class BoosterDraft implements IBoosterDraft {
     }
 
     public void initializeBoosters() {
+        record.setDraftInfo(productName, cubeName, podSize);
+        final List<PaperCard> opened = new ArrayList<>();
         final List<DraftPack> packs = new ArrayList<>();
-        for (Supplier<List<PaperCard>> boosterRound : this.product) {
-            for (int i = 0; i < this.podSize; i++) {
-                packs.add(new DraftPack(boosterRound.get(), nextId++));
+        if (replay != null) {
+            // same packs, same seats, same order as the recorded draft
+            for (List<PaperCard> cards : replay.getPacks()) {
+                packs.add(new DraftPack(new ArrayList<>(cards), nextId++));
             }
+        } else {
+            for (Supplier<List<PaperCard>> boosterRound : this.product) {
+                for (int i = 0; i < this.podSize; i++) {
+                    packs.add(new DraftPack(boosterRound.get(), nextId++));
+                }
+            }
+        }
+        for (DraftPack pack : packs) {
+            record.addPack(pack);
+            opened.addAll(pack);
         }
         if (DeckFormat.isCommanderDraft(packs.stream().flatMap(List::stream).collect(Collectors.toList()))) {
             activateCommanderDraft();
@@ -693,21 +716,141 @@ public class BoosterDraft implements IBoosterDraft {
             this.players.get(i % this.podSize).receiveUnopenedPack(packs.get(i));
         }
         if (cubeProduct != null) {
+            // the cube cards nobody opened, in a fixed order before the seeded shuffle, so a replay
+            // (whose print sheets were never drawn from) gets the same Lore Seeker packs
             cubeSurplus = new ArrayList<>(cubeProduct.getRemainingCards());
-            Collections.shuffle(cubeSurplus);
+            for (PaperCard pc : opened) { // by name: a replay may resolve a different printing
+                cubeSurplus.stream().filter(c -> c.getName().equals(pc.getName())).findFirst().ifPresent(cubeSurplus::remove);
+            }
+            cubeSurplus.sort(Comparator.comparing(PaperCard::getName).thenComparing(PaperCard::getEdition));
+            Collections.shuffle(cubeSurplus, draftRandom);
         }
         startRound();
     }
 
-    @Override
-    public DraftPack addBooster() {
-        if (cubeSurplus == null || cubeSurplus.isEmpty()) {
+    /**
+     * Redo a recorded draft from the first pick: same packs and random effects. While the pack in
+     * front of the human matches last time, the pick made then is offered ({@link #getReplayPick()});
+     * the human always chooses, and the AIs react to what is actually passed. Only cube (custom)
+     * drafts can be rebuilt. Returns null if it can't be replayed.
+     */
+    public static BoosterDraft createReplay(final DraftRecord rec) {
+        if (rec == null || rec.getPacks().isEmpty()) {
             return null;
         }
-        int packSize = Math.min(currentBoosterSize > 0 ? currentBoosterSize : 15, cubeSurplus.size());
-        List<PaperCard> cards = new ArrayList<>(cubeSurplus.subList(0, packSize));
-        cubeSurplus.subList(0, packSize).clear();
-        return new DraftPack(cards, nextId++);
+        CustomLimited cube = findCube(rec.getCubeName());
+        if (cube == null) {
+            return null;
+        }
+        final BoosterDraft draft = new BoosterDraft(LimitedPoolType.Custom);
+        draft.replay = rec;
+        draft.record = rec.copyWithoutPicks();
+        draft.draftRandom = new Random(rec.getSeed());
+        draft.productName = cube.getName();
+        draft.setupCustomDraft(cube);
+        draft.setPodSize(rec.getPodSize());
+        if (rec.getPickRule() != null) {
+            // same pick rule as last time (one card, two on the first pick, or always two)
+            draft.setDoublePick(DraftOptions.DoublePick.valueOf(rec.getPickRule()));
+        }
+        draft.initializeBoosters();
+        return draft;
+    }
+
+    private static CustomLimited findCube(final String cubeName) {
+        for (CustomLimited cl : loadCustomDrafts()) {
+            if (cl.getCubeName().equals(cubeName)) {
+                return cl;
+            }
+        }
+        return null;
+    }
+
+    /** A new draft of the named custom cube without the cube chooser (tests). */
+    static BoosterDraft createCubeDraft(final String cubeName) {
+        final CustomLimited cube = findCube(cubeName);
+        if (cube == null) {
+            return null;
+        }
+        final BoosterDraft draft = new BoosterDraft(LimitedPoolType.Custom);
+        draft.productName = cube.getName();
+        draft.setupCustomDraft(cube);
+        draft.initializeBoosters();
+        return draft;
+    }
+
+    /** The record of this draft so far (packs, seed, human picks), to save with the finished draft. */
+    public DraftRecord getRecord() {
+        return record;
+    }
+
+    /**
+     * While replaying: the pick made at this point last time, as long as the pack in front of the
+     * human is the same pack as last time (also after picking differently, until the packs diverge).
+     * Null when live, past the end of the recording, or when the pack differs.
+     */
+    public DraftRecord.Pick getReplayPick() {
+        if (replay == null || replayIndex >= replay.getPicks().size()) {
+            return null;
+        }
+        DraftRecord.Pick p = replay.getPicks().get(replayIndex);
+        if (p.pack != null) {
+            DraftPack current = this.localPlayer.nextChoice();
+            if (current == null || !p.pack.equals(DraftRecord.packNames(current))) {
+                return null;
+            }
+        }
+        return p;
+    }
+
+    /** True while a recording is being replayed (even once the packs differ from last time). */
+    public boolean isReplaying() {
+        return replay != null && replayIndex < replay.getPicks().size();
+    }
+
+    /** Recorded picks applied so far in a replay (index of the next one). */
+    public int getReplayIndex() {
+        return replayIndex;
+    }
+
+    public int getReplayLength() {
+        return replay == null ? 0 : replay.getPicks().size();
+    }
+
+
+    /** Stop following the recording; from here on the draft is live. */
+    public void takeOver() {
+        replay = null;
+    }
+
+    @Override
+    public Random getDraftRandom() {
+        return draftRandom;
+    }
+
+    @Override
+    public DraftPack addBooster() {
+        if (cubeSurplus == null) {
+            return null; // not a cube draft: the caller opens a real set's booster
+        }
+        final int packSize = currentBoosterSize > 0 ? currentBoosterSize : 15;
+        final List<PaperCard> cards = new ArrayList<>(cubeSurplus.subList(0, Math.min(packSize, cubeSurplus.size())));
+        cubeSurplus.subList(0, cards.size()).clear();
+        if (cards.size() < packSize && cubeCards != null) {
+            // cube draft and the unopened cards ran out: fill from the whole cube, never another set
+            final List<PaperCard> fill = new ArrayList<>(cubeCards);
+            fill.sort(Comparator.comparing(PaperCard::getName).thenComparing(PaperCard::getEdition));
+            Collections.shuffle(fill, draftRandom);
+            for (PaperCard pc : fill) {
+                if (cards.size() >= packSize) {
+                    break;
+                }
+                if (cards.stream().noneMatch(c -> c.getName().equals(pc.getName()))) {
+                    cards.add(pc);
+                }
+            }
+        }
+        return cards.isEmpty() ? null : new DraftPack(cards, nextId++);
     }
 
     public boolean startRound() {
@@ -774,7 +917,7 @@ public class BoosterDraft implements IBoosterDraft {
             }
         }
 
-        Map<DraftPack, LimitedPlayer> toPass = new HashMap<>();
+        Map<DraftPack, LimitedPlayer> toPass = new LinkedHashMap<>(); // seat order: deterministic, so drafts replay
         for (int i = 0; i < this.podSize; i++) {
             LimitedPlayer pl = this.players.get(i);
             DraftPack passingPack = pl.passPack();
@@ -800,7 +943,7 @@ public class BoosterDraft implements IBoosterDraft {
                         // Maybe the AI could have more knowledge about the other players.
                         // Like don't pass to players that have revealed certain cards or colors
                         // But random is probably fine for now
-                        Collections.shuffle(dredgers);
+                        Collections.shuffle(dredgers, draftRandom);
                         passToPlayer = dredgers.get(0);
                     } else {
                         // Human player, so we need to ask them
@@ -875,6 +1018,16 @@ public class BoosterDraft implements IBoosterDraft {
 
         recordDraftPick(thisBooster, c);
 
+        DraftRecord.Pick expected = getReplayPick();
+        if (replay != null) {
+            if (expected != null && expected.pack == null && (expected.isSkip() || !expected.cardName.equals(c.getName()))) {
+                takeOver(); // old recording without packs: a different choice ends the replay
+            } else {
+                replayIndex++; // pick N of the replay lines up with pick N of the recording
+            }
+        }
+        record.addPick(c, section, this.localPlayer.cogworkLibrarianActivatedByUI, thisBooster);
+
         boolean passPack = this.localPlayer.draftCard(c, section);
         if (passPack) {
             // Computer players do their extra drafts in computerChoose.
@@ -894,6 +1047,10 @@ public class BoosterDraft implements IBoosterDraft {
     @Override
     public void skipChoice() {
         this.localPlayer.debugPrint("Skipped pick.");
+        if (replay != null) {
+            replayIndex++;
+        }
+        record.addSkip();
         this.passPacks();
         readyForComputerPick = true;
     }
@@ -906,7 +1063,7 @@ public class BoosterDraft implements IBoosterDraft {
             }
         }
 
-        Collections.shuffle(brokers);
+        Collections.shuffle(brokers, draftRandom);
         for(LimitedPlayer pl : brokers) {
             pl.activateBrokers(this.players);
         }

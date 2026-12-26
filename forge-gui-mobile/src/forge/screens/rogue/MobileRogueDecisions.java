@@ -54,7 +54,7 @@ class MobileRogueDecisions implements RogueDecisions {
                                 boolean rerollEnabled, int gold) {
         RogueRun run = RogueController.get().flow().run();
         List<PaperCard> chosen = RogueQuestion.ask(q -> new RogueRewardScreen(run, title, cards, maxSelections, rerollLabel,
-            rerollEnabled, q));
+            rerollCost, rerollEnabled, q));
         showTutorial(RogueTutorial.CARD_REWARDS);
         return chosen;
     }
@@ -154,6 +154,11 @@ class MobileRogueDecisions implements RogueDecisions {
             }
         });
         started.join();
+    }
+
+    @Override
+    public void setRunLoading(boolean loading) {
+        RogueController.get().setRunLoading(loading);
     }
 
     @Override

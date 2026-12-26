@@ -9,13 +9,13 @@ import forge.deck.generation.DeckGeneratorBase;
 import forge.item.PaperCard;
 import forge.item.PaperCardPredicates;
 import forge.util.IterableUtil;
-import forge.util.StreamUtil;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static forge.gamemodes.limited.CardRanker.getOrderedRawScores;
 import static forge.gamemodes.limited.CardRanker.rankCardsInPack;
@@ -76,7 +76,7 @@ public class LimitedPlayerAI extends LimitedPlayer {
             // For Paliano, if player has revealed anything, try to avoid that color
             // For Regicide, don't choose one of my colors
         }
-        Collections.shuffle(colors);
+        Collections.shuffle(colors, draft.getDraftRandom());
         return colors.get(0);
     }
 
@@ -84,7 +84,7 @@ public class LimitedPlayerAI extends LimitedPlayer {
     protected String removeWithAny(PaperCard bestPick, List<String> options) {
         // If we have multiple remove from draft options, do none of them for now
 
-        Collections.shuffle(options);
+        Collections.shuffle(options, draft.getDraftRandom());
         if (options.get(0).equals("Animus of Predation")) {
             if (removeWithAnimus(bestPick)) {
                 return "Animus of Predation";
@@ -190,7 +190,8 @@ public class LimitedPlayerAI extends LimitedPlayer {
     public LimitedPlayer handleIllusionaryInformant() {
         // Always choose the next pack I will open
         // What do I do with this information? Great question. I have no idea.
-        LimitedPlayer peekAt = draft.getAllPlayers().stream().filter((s) -> s != this).collect(StreamUtil.random()).orElse(null);
+        List<LimitedPlayer> others = draft.getAllPlayers().stream().filter((s) -> s != this).collect(Collectors.toList());
+        LimitedPlayer peekAt = others.isEmpty() ? null : others.get(draft.getDraftRandom().nextInt(others.size()));
         // Not really sure what the AI does with this information. But its' known now.
         //peekAt.getLastPick();
         return peekAt;
@@ -240,7 +241,7 @@ public class LimitedPlayerAI extends LimitedPlayer {
 
     @Override
     protected CardEdition chooseEdition(List<CardEdition> possibleEditions) {
-        Collections.shuffle(possibleEditions);
+        Collections.shuffle(possibleEditions, draft.getDraftRandom());
         return possibleEditions.get(0);
     }
 
