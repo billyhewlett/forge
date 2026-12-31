@@ -29,8 +29,8 @@ $SIGNER      = (Get-Item "$FORGE\forge-gui-android\tools\uber-apk-signer.jar").F
 $KEYSTORE    = "$FORGE\forge-gui-android\aiforge.keystore"   # shared laptop+desktop keystore
 $KS_ALIAS    = "androiddebugkey"
 $KS_PASS     = "android"
-$ANDROID_JAR = "$SDK\platforms\android-35\android.jar"
-$D8_JAR      = "$SDK\build-tools\35.0.0\lib\d8.jar"
+$ANDROID_JAR = "$SDK\platforms\android-36\android.jar"
+$D8_JAR      = "$SDK\build-tools\36.0.0\lib\d8.jar"
 
 function Step($msg) { Write-Host "`n=== $msg ===" -ForegroundColor Cyan }
 
@@ -147,7 +147,7 @@ Step "D8 (ProGuard jar → classes.dex)"
 # CRITICAL: D8 must target _obfuscated.jar (the full fat-jar, ~19.5MB).
 # If you accidentally run D8 on the small module jar (~112KB), classes.dex is ~98KB
 # (only forge-android module classes) and the app will crash at startup.
-# Use android-35/android.jar (android-34 does not exist on this machine).
+# Use android-36/android.jar (android-34 does not exist on this machine).
 $d8Args = @("--release", "--min-api", "26", "--lib", $ANDROID_JAR, "--output", $TARGET, $obfJar.FullName)
 & "$JDK\bin\java.exe" -cp $D8_JAR com.android.tools.r8.D8 @d8Args 2>&1 |
     Where-Object { $_ -notmatch "^Info:" } | Select-Object -Last 5
