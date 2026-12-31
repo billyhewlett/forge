@@ -1093,6 +1093,9 @@ public class AiController {
             VetoLog.refused(player, sa, "evoke-on-mana-dork", "heuristic");
             return AiPlayDecision.TargetingFailed; // Solitude pitching a card to exile a Noble Hierarch is two cards for one (#13026)
         }
+        if (evokesInsteadOfHardCast(sa)) {
+            return AiPlayDecision.AnotherTime; // Solitude/Fury with the mana up: cast it for real, keep the other card
+        }
 
         if (PlayRelevance.pointlessPump(player, sa) != null) {
             sa.resetTargets();
@@ -1148,6 +1151,34 @@ public class AiController {
                 if (valid != null && valid.contains("ManaSpent EQ0")) {
                     return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * An evoke that exiles a card from hand (Solitude, Fury) when the creature could be cast normally right now: that
+     * spends a second card and the body for nothing.
+     */
+    private boolean evokesInsteadOfHardCast(final SpellAbility sa) {
+        if (sa == null || !sa.isSpell() || !sa.isEvoke() || sa.getPayCosts() == null) {
+            return false;
+        }
+        boolean pitches = false;
+        for (final forge.game.cost.CostPart part : sa.getPayCosts().getCostParts()) {
+            pitches |= part instanceof forge.game.cost.CostExile
+                    && ((forge.game.cost.CostExile) part).getFrom().contains(ZoneType.Hand);
+        }
+        if (!pitches) {
+            return false;
+        }
+        for (final SpellAbility normal : sa.getHostCard().getSpells()) {
+            if (normal == sa || normal.isEvoke()) {
+                continue;
+            }
+            normal.setActivatingPlayer(player);
+            if (normal.canPlay() && ComputerUtilCost.canPayCost(normal, player, false)) {
+                return true;
             }
         }
         return false;

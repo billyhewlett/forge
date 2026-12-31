@@ -159,8 +159,31 @@ public class ChangeZoneAi extends SpellAbilityAi {
         return super.checkAiLogic(ai, sa, aiLogic);
     }
 
+    /** The companion special action: pay {3}, put your companion from outside the game into your hand. */
+    private static boolean isCompanionToHand(final SpellAbility sa) {
+        final Card host = sa.getHostCard();
+        return host != null && host.isInZone(ZoneType.Command) && host.hasKeyword(Keyword.COMPANION)
+                && "Command".equals(sa.getParam("Origin")) && "Hand".equals(sa.getParam("Destination"));
+    }
+
+    /**
+     * Spending a turn's mana on the companion (Lutri) instead of developing the board loses games: only after combat,
+     * and only when nothing in hand could be cast with that mana instead.
+     */
+    private static boolean companionToHandNow(final Player ai, final SpellAbility sa) {
+        if (!ai.getGame().getPhaseHandler().is(PhaseType.MAIN2, ai)) {
+            return false;
+        }
+        final int mana = ComputerUtilMana.getAvailableManaEstimate(ai, false);
+        return !ai.getCardsIn(ZoneType.Hand).anyMatch(c -> !c.isLand() && c.getCMC() <= mana
+                && c.getSpells().stream().anyMatch(s -> ComputerUtilCost.canPayCost(s, ai, false)));
+    }
+
     @Override
     protected AiAbilityDecision checkApiLogic(Player aiPlayer, SpellAbility sa) {
+        if (isCompanionToHand(sa) && !companionToHandNow(aiPlayer, sa)) {
+            return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
+        }
         AiCardMemory.clearMemorySet(aiPlayer, AiCardMemory.MemorySet.PLANNED_FETCHES);
         String aiLogic = sa.getParam("AILogic");
         if (aiLogic != null) {

@@ -621,4 +621,154 @@ public class AIForgeCardAiTest extends AITest {
     public void testGenerousPlundererNoTreasureOtherwise() {
         AssertJUnit.assertFalse(plundererMakesTreasure(new String[] {"Mountain"}, new String[] {"Shock"}, 20, 3));
     }
+
+    // ---------------- Group 1, part 2 ----------------
+
+    @Test
+    public void testQuestingBeastAttacksThePlayerNotThePlaneswalker() {
+        // its damage to the player is dealt to their planeswalker too
+        Game game = aiMain1(new String[] {"Questing Beast"}, new String[0], new String[] {"Jace, the Mind Sculptor"},
+                g -> findCardWithName(g, "Jace, the Mind Sculptor").setCounters(forge.game.card.CounterEnumType.LOYALTY, 3));
+        playUntilPhase(game, PhaseType.COMBAT_DECLARE_BLOCKERS);
+        Card beast = findCardWithName(game, "Questing Beast");
+        AssertJUnit.assertNotNull("attacking", game.getCombat());
+        AssertJUnit.assertEquals(game.getPlayers().get(0), game.getCombat().getDefenderByAttacker(beast));
+    }
+
+    @Test
+    public void testRagavanDashedWhenItConnects() {
+        // later in the game, with nothing to block: dash for the haste attack (it stays safe in hand)
+        Game game = aiMain1(lands("Mountain", 2), new String[] {"Ragavan, Nimble Pilferer"}, new String[0],
+                g -> setTurn(g, 5));
+        playUntilPhase(game, PhaseType.MAIN2);
+        Player ai = game.getPlayers().get(1);
+        AssertJUnit.assertTrue("got a Treasure from attacking",
+                ai.getCardsIn(ZoneType.Battlefield).stream().anyMatch(c -> c.getType().hasSubtype("Treasure")));
+    }
+
+    @Test
+    public void testSolitudeHardCastWithTheMana() {
+        Game game = aiMain1(lands("Plains", 5), new String[] {"Solitude", "Swords to Plowshares"},
+                new String[] {"Tarmogoyf"});
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("hard cast, not evoked", 1, countCardsWithName(game, "Solitude", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testFuryHardCastWithTheMana() {
+        Game game = aiMain1(lands("Mountain", 5), new String[] {"Fury", "Inferno Titan"},
+                new String[] {"Tarmogoyf", "Grizzly Bears"});
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("hard cast, not evoked", 1, countCardsWithName(game, "Fury", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testDeathGreeterBacksUpAnotherAttacker() {
+        Game game = aiMain1(concat(lands("Mountain", 3), "Grizzly Bears"), new String[] {"Death-Greeter's Champion"},
+                new String[0]);
+        playUntilPhase(game, PhaseType.COMBAT_DECLARE_BLOCKERS);
+        Card bears = findCardWithName(game, "Grizzly Bears");
+        AssertJUnit.assertEquals("the +1/+1 counter went on the attacker", 1,
+                bears.getCounters(forge.game.card.CounterEnumType.P1P1));
+    }
+
+    @Test
+    public void testCoriSteelCutterCastBeforeTheOtherSpell() {
+        // Cutter first, so the cheap spell is the second spell and makes a Monk
+        Game game = aiMain1(lands("Mountain", 3), new String[] {"Cori-Steel Cutter", "Goblin Guide"}, new String[0]);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        Player ai = game.getPlayers().get(1);
+        AssertJUnit.assertTrue("made a Monk",
+                ai.getCreaturesInPlay().stream().anyMatch(c -> c.getType().hasCreatureType("Monk")));
+    }
+
+    @Test
+    public void testMishrasWorkshopNotPlayedInACreatureDeck() {
+        Game game = aiMain1(new String[0], new String[] {"Mishra's Workshop", "Plains", "Savannah Lions",
+                "Thalia, Guardian of Thraben"}, new String[0]);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Plains", ZoneType.Battlefield));
+        AssertJUnit.assertEquals(0, countCardsWithName(game, "Mishra's Workshop", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testSurveilLandPlayedOnTurnOne() {
+        Game game = aiMain1(new String[0], new String[] {"Meticulous Archive", "Island", "Phantom Warrior"}, new String[0]);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Meticulous Archive", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testLutriStaysOutWhenThereIsSomethingToCast() {
+        Game game = aiMain1(lands("Island", 3), new String[] {"Phantom Warrior"}, new String[0], g -> {
+            Player ai = g.getPlayers().get(1);
+            Card lutri = createCard("Lutri, the Spellchaser", ai);
+            ai.getZone(ZoneType.Command).add(lutri);
+            ai.getZone(ZoneType.Command).add(Player.createCompanionEffect(lutri));
+        });
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals("Lutri still in the command zone", 1,
+                countCardsWithName(game, "Lutri, the Spellchaser", ZoneType.Command));
+    }
+
+    private static void setTurn(Game game, int turn) {
+        try {
+            java.lang.reflect.Field f = forge.game.phase.PhaseHandler.class.getDeclaredField("turn");
+            f.setAccessible(true);
+            f.setInt(game.getPhaseHandler(), turn);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    public void testLutriPutIntoHandWhenNothingElseToCast() {
+        Game game = aiMain1(lands("Island", 3), new String[0], new String[0], g -> {
+            Player ai = g.getPlayers().get(1);
+            Card lutri = createCard("Lutri, the Spellchaser", ai);
+            ai.getZone(ZoneType.Command).add(lutri);
+            ai.getZone(ZoneType.Command).add(Player.createCompanionEffect(lutri));
+        });
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(0, countCardsWithName(game, "Lutri, the Spellchaser", ZoneType.Command));
+    }
+
+    @Test
+    public void testFetchForTheSurveilLandAtTheOpponentsEndStep() {
+        // nothing to spend mana on: crack the fetch in the opponent's end step for the tapped surveil land
+        Game game = initAndCreateGame();
+        Player human = game.getPlayers().get(0);
+        Player ai = game.getPlayers().get(1);
+        addCard("Polluted Delta", ai);
+        addCard("Island", ai);
+        fillLibrary(ai, 10);
+        addCardToZone("Undercity Sewers", ai, ZoneType.Library);
+        addCardToZone("Island", ai, ZoneType.Library);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN2, human);
+        game.getAction().checkStateEffects(true);
+        playUntilPhase(game, PhaseType.CLEANUP);
+        AssertJUnit.assertEquals("cracked at the end step", 1, countCardsWithName(game, "Polluted Delta", ZoneType.Graveyard));
+        AssertJUnit.assertEquals("for the surveil land", 1, countCardsWithName(game, "Undercity Sewers", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testSolitudeHardCastWithFlashOnTheOpponentsTurn() {
+        Game game = initAndCreateGame();
+        Player human = game.getPlayers().get(0);
+        Player ai = game.getPlayers().get(1);
+        addCards("Plains", 5, ai);
+        addCardToZone("Solitude", ai, ZoneType.Hand);
+        addCardToZone("Elesh Norn, Grand Cenobite", ai, ZoneType.Hand); // white pitch card it can't cast
+        Card goyf = addCard("Tarmogoyf", human);
+        goyf.setSickness(false);
+        addCard("Craw Wurm", human).setSickness(false);
+        fillLibrary(ai, 10);
+        fillLibrary(human, 10);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, human);
+        game.getAction().checkStateEffects(true);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        System.out.println("SOLSTATE " + gameStateToString(game));
+        AssertJUnit.assertEquals("Elesh Norn not pitched", 1, countCardsWithName(game, "Elesh Norn, Grand Cenobite", ZoneType.Hand));
+        AssertJUnit.assertEquals("Solitude hard cast", 1, countCardsWithName(game, "Solitude", ZoneType.Battlefield));
+    }
 }

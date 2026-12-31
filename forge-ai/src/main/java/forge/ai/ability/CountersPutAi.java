@@ -746,8 +746,34 @@ public class CountersPutAi extends CountersAi {
         return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
     }
 
+    /**
+     * Backup (Death-Greeter's Champion): the counter and the ability are for another creature that attacks this turn,
+     * not the summoning sick backup creature itself. Null when no other creature attacks (then the usual choice).
+     */
+    private static Card backupTarget(final Player ai, final SpellAbility sa) {
+        final forge.game.trigger.Trigger tr = sa.getTrigger();
+        if (tr == null || !tr.isKeyword(Keyword.BACKUP) || !sa.usesTargeting()) {
+            return null;
+        }
+        final Card source = sa.getHostCard();
+        final forge.game.phase.PhaseHandler ph = ai.getGame().getPhaseHandler();
+        if (!ph.isPlayerTurn(ai) || !ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)) {
+            return null;
+        }
+        final CardCollection attackers = CardLists.filter(ai.getCreaturesInPlay(), c -> !c.equals(source)
+                && sa.canTarget(c) && !c.isTapped() && (!c.isSick() || c.hasKeyword(Keyword.HASTE))
+                && ComputerUtilCard.doesSpecifiedCreatureAttackAI(ai, c));
+        return attackers.isEmpty() ? null : ComputerUtilCard.getBestCreatureAI(attackers);
+    }
+
     @Override
     protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
+        final Card backupTarget = backupTarget(ai, sa);
+        if (backupTarget != null) {
+            sa.resetTargets();
+            sa.getTargets().add(backupTarget);
+            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+        }
         final SpellAbility root = sa.getRootAbility();
         final Card source = sa.getHostCard();
         final String aiLogic = sa.getParam("AILogic");

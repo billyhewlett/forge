@@ -1866,7 +1866,11 @@ public class AiAttackController {
                         continue;
                     }
 
-                    // TODO logic for Questing Beast to prefer players
+                    // Questing Beast: its damage to the player is dealt to their planeswalker as well, so it goes at the player
+                    if (defender instanceof Card && hitsPlaneswalkerThroughPlayer(attacker)
+                            && canAttackWrapper(attacker, defendingOpponent)) {
+                        continue;
+                    }
 
                     if (shouldAttack(attacker, this.blockers, combat, defender) && canAttackWrapper(attacker, defender)) {
                         combat.addAttacker(attacker, defender);
@@ -1922,6 +1926,22 @@ public class AiAttackController {
                 AITimeoutTracker.end(id);
             }
         }
+    }
+
+    /** "Whenever this deals combat damage to an opponent, it deals that much damage to target planeswalker that player controls." */
+    private static boolean hitsPlaneswalkerThroughPlayer(final Card attacker) {
+        for (final forge.game.trigger.Trigger tr : attacker.getTriggers()) {
+            if (tr.getMode() != forge.game.trigger.TriggerType.DamageDone || !"True".equals(tr.getParam("CombatDamage"))
+                    || !tr.getParamOrDefault("ValidTarget", "").contains("Opponent")) {
+                continue;
+            }
+            final SpellAbility exec = tr.ensureAbility();
+            if (exec != null && exec.getApi() == forge.game.ability.ApiType.DealDamage
+                    && exec.getParamOrDefault("ValidTgts", "").startsWith("Planeswalker")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Runs a worker task armed with the AI deadline (and interrupt), so pool threads stop instead of running on as zombies. */

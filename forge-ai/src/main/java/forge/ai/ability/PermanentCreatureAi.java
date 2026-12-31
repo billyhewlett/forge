@@ -52,6 +52,13 @@ public class PermanentCreatureAi extends PermanentAi {
         return ComputerUtilCard.doesSpecifiedCreatureAttackAI(ai, attacker);
     }
 
+    /** A "whenever this deals combat damage to a player" creature (Ragavan). */
+    private static boolean paysOffOnHit(final Card card) {
+        return card.getTriggers().anyMatch(tr -> tr.getMode() == forge.game.trigger.TriggerType.DamageDone
+                && "True".equals(tr.getParam("CombatDamage")) && tr.getParamOrDefault("ValidSource", "").contains("Self")
+                && tr.getParamOrDefault("ValidTarget", "").matches(".*(Player|Opponent).*"));
+    }
+
     /**
      * Checks if the AI will play a SpellAbility based on its phase restrictions
      */
@@ -65,8 +72,10 @@ public class PermanentCreatureAi extends PermanentAi {
             if (ph.isPlayerTurn(ai) && ph.getPhase().isBefore(PhaseType.COMBAT_DECLARE_ATTACKERS)) {
                 if (game.getReplacementHandler().wouldPhaseBeSkipped(ai, PhaseType.COMBAT_BEGIN))
                     return false;
-                if (ComputerUtilCost.canPayCost(sa.getHostCard().getSpellPermanent(), ai, false)) {
-                    //do not dash if creature can be played normally
+                if (ComputerUtilCost.canPayCost(sa.getHostCard().getSpellPermanent(), ai, false)
+                        && !(paysOffOnHit(card) && ph.getTurn() > 2)) {
+                    // do not dash if the creature can be played normally; except one that pays off when it connects
+                    // (Ragavan): after the first turns the haste hit (and it being safe in hand) beats a summoning-sick body
                     return false;
                 }
                 Card dashed = CardCopyService.getLKICopy(sa.getHostCard());
