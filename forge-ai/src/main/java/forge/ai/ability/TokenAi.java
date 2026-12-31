@@ -304,6 +304,9 @@ public class TokenAi extends SpellAbilityAi {
 
     @Override
     protected AiAbilityDecision doTriggerNoCost(Player ai, SpellAbility sa, boolean mandatory) {
+        if (!mandatory && "GenerousPlunderer".equals(sa.getParam("AILogic"))) {
+            return SpecialCardAi.GenerousPlunderer.consider(ai, sa);
+        }
         Card actualToken = spawnToken(ai, sa);
 
         final TargetRestrictions tgt = sa.getTargetRestrictions();

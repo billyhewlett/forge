@@ -455,6 +455,11 @@ public class DamageDealAi extends DamageAiBase {
             return ComputerUtilCard.getBestPlaneswalkerAI(killables);
         }
 
+        // Walking Ballista / Triskelion pay a counter per point: chipping loyalty off a walker that survives isn't worth it
+        if (!mandatory && "Triskelion".equals(sa.getParam("AILogic"))) {
+            return null;
+        }
+
         // We can hurt a planeswalker, so rank the one which is the best target
         if (!hPlay.isEmpty() && pl.isOpponentOf(ai) && activator.equals(ai)) {
             Card pw = ComputerUtilCard.getBestPlaneswalkerToDamage(hPlay);

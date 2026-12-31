@@ -6,4 +6,5 @@ T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefiel
 SVar:TrigPutCounterAll:DB$ PutCounterAll | ValidCards$ Creature.YouCtrl | CounterType$ P1P1 | CounterNum$ X
 SVar:X:Count$CardPower
 DeckHas:Ability$Counters
+SVar:PlayMain1:ALWAYS
 Oracle:At the beginning of combat on your turn, put X +1/+1 counters on each creature you control, where X is this creature's power.

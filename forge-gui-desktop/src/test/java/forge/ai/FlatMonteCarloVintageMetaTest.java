@@ -68,14 +68,15 @@ public class FlatMonteCarloVintageMetaTest extends AITest {
      */
     @Test
     public void theRemoveDeckCardsAreMarkedAndTheCantripsAreOffered() {
-        // AIForge fork: Flash left out of this list, it is AI:RemoveDeck:Random here (FlashCheater AI plays it)
+        // AIForge fork: Flash left out of this list, it is AI:RemoveDeck:Random here (FlashCheater AI plays it);
+        // Gitaxian Probe too: the heuristics play it here (a cantrip that pays life), so it isn't AI:RemoveDeck:All
         final Player p = deal(BESEECH_STORM);
-        for (final String name : new String[] { "Gitaxian Probe", "Vampiric Tutor", "Mishra's Bauble", "Urza's Bauble",
+        for (final String name : new String[] { "Vampiric Tutor", "Mishra's Bauble", "Urza's Bauble",
                 "Demonic Consultation", "Merchant Scroll", "Prismatic Ending", "Mindbreak Trap", "Manifold Key",
                 "Lion's Eye Diamond", "Doomsday", "Goblin Welder", "Commandeer", "Nethergoyf" }) {
             AssertJUnit.assertTrue(name, ComputerUtilCard.isCardRemAIDeck(addCardToZone(name, p, ZoneType.Hand)));
         }
-        for (final String name : new String[] { "Gitaxian Probe", "Vampiric Tutor", "Mishra's Bauble", "Urza's Bauble",
+        for (final String name : new String[] { "Vampiric Tutor", "Mishra's Bauble", "Urza's Bauble",
                 "Demonic Consultation" }) {
             final Card c = addCardToZone(name, p, ZoneType.Hand);
             boolean offered = false;
@@ -143,7 +144,7 @@ public class FlatMonteCarloVintageMetaTest extends AITest {
             }
             forge.card.CardAiHints.setKeptForFlatMc(null); // Flat MC off
             AssertJUnit.assertFalse("with Flat MC off nothing is kept", forge.card.CardRulesPredicates.IS_KEPT_IN_AI_DECKS
-                    .test(addCardToZone("Gitaxian Probe", p, ZoneType.Hand).getRules()));
+                    .test(addCardToZone("Mishra's Bauble", p, ZoneType.Hand).getRules()));
         } finally {
             forge.card.CardAiHints.setKeptForFlatMc(null);
         }

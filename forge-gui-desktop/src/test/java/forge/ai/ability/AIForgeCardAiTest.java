@@ -441,4 +441,184 @@ public class AIForgeCardAiTest extends AITest {
         // at 5 poison, 4 more is the most we can take: blockers must soak 7, so four 2/2s
         AssertJUnit.assertEquals(4, blightsteelBlockers(5, 6));
     }
+
+    // ---------------- Group 1: quick behaviour checks ----------------
+
+    private Game aiMain1(String[] aiBattlefield, String[] aiHand, String[] oppBattlefield) {
+        return aiMain1(aiBattlefield, aiHand, oppBattlefield, null);
+    }
+
+    /** setup runs before state-based actions (put the loyalty / +1/+1 counters on here) */
+    private Game aiMain1(String[] aiBattlefield, String[] aiHand, String[] oppBattlefield,
+            java.util.function.Consumer<Game> setup) {
+        Game game = initAndCreateGame();
+        Player human = game.getPlayers().get(0);
+        Player ai = game.getPlayers().get(1);
+        for (String c : aiBattlefield) {
+            Card card = addCard(c, ai);
+            card.setSickness(false);
+        }
+        for (String c : aiHand) {
+            addCardToZone(c, ai, ZoneType.Hand);
+        }
+        for (String c : oppBattlefield) {
+            addCard(c, human).setSickness(false);
+        }
+        fillLibrary(ai, 20);
+        fillLibrary(human, 20);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        if (setup != null) {
+            setup.accept(game);
+        }
+        game.getAction().checkStateEffects(true);
+        return game;
+    }
+
+    private static String[] lands(String land, int n) {
+        String[] a = new String[n];
+        java.util.Arrays.fill(a, land);
+        return a;
+    }
+
+    private static String[] concat(String[] a, String... b) {
+        String[] r = java.util.Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, r, a.length, b.length);
+        return r;
+    }
+
+    @Test
+    public void testOuroboroidCastBeforeCombat() {
+        Game game = aiMain1(lands("Forest", 4), new String[] {"Ouroboroid"}, new String[0]);
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Ouroboroid", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testSamutCastBeforeCombat() {
+        Game game = aiMain1(concat(lands("Mountain", 3), "Plains", "Plains"), new String[] {"Samut, Hazoret's Champion"},
+                new String[0]);
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Samut, Hazoret's Champion", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testCreatureCastBeforeCombatWithSamutOut() {
+        Game game = aiMain1(concat(lands("Forest", 2), "Samut, Hazoret's Champion"), new String[] {"Grizzly Bears"},
+                new String[0]);
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Grizzly Bears", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testOnceUponATimeCastFirstInMain1() {
+        Game game = aiMain1(lands("Forest", 1), new String[] {"Once Upon a Time"}, new String[0]);
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Once Upon a Time", ZoneType.Graveyard));
+    }
+
+    @Test
+    public void testGitaxianProbeCastPayingLife() {
+        Game game = aiMain1(new String[0], new String[] {"Gitaxian Probe"}, new String[0]);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Gitaxian Probe", ZoneType.Graveyard));
+        AssertJUnit.assertEquals(18, game.getPlayers().get(1).getLife());
+    }
+
+    @Test
+    public void testHeadlinerScarlettTargetsTheOpponent() {
+        Game game = aiMain1(lands("Mountain", 4), new String[] {"Headliner Scarlett"}, new String[] {"Grizzly Bears"});
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        Player human = game.getPlayers().get(0);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Headliner Scarlett", ZoneType.Battlefield));
+        // the bears can't block this turn
+        Card bears = findCardWithName(game, "Grizzly Bears");
+        AssertJUnit.assertFalse(forge.game.combat.CombatUtil.canBlock(bears));
+        AssertJUnit.assertNotNull(human);
+    }
+
+    @Test
+    public void testMinscAndBooPlusOneOverSacrificingBoo() {
+        Game game = aiMain1(new String[] {"Minsc & Boo, Timeless Heroes"}, new String[0], new String[] {"Grizzly Bears"},
+                g -> findCardWithName(g, "Minsc & Boo, Timeless Heroes").setCounters(forge.game.card.CounterEnumType.LOYALTY, 3));
+        Card minsc = findCardWithName(game, "Minsc & Boo, Timeless Heroes");
+        Card boo = addToken("boo", game.getPlayers().get(1));
+        if (boo != null) {
+            boo.setSickness(false);
+        }
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        AssertJUnit.assertEquals("used +1", 4, minsc.getCounters(forge.game.card.CounterEnumType.LOYALTY));
+    }
+
+    @Test
+    public void testWalkingBallistaDoesntChipAPlaneswalker() {
+        Game game = aiMain1(new String[] {"Walking Ballista"}, new String[0], new String[] {"Jace, the Mind Sculptor"}, g -> {
+            findCardWithName(g, "Walking Ballista").setCounters(forge.game.card.CounterEnumType.P1P1, 1);
+            findCardWithName(g, "Jace, the Mind Sculptor").setCounters(forge.game.card.CounterEnumType.LOYALTY, 3);
+        });
+        Card jace = findCardWithName(game, "Jace, the Mind Sculptor");
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        AssertJUnit.assertEquals(3, jace.getCounters(forge.game.card.CounterEnumType.LOYALTY));
+    }
+
+    @Test
+    public void testEmperorOfBonesDoesntAdaptWithNothingExiled() {
+        Game game = aiMain1(concat(lands("Swamp", 2), "Emperor of Bones"), new String[0], new String[0]);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        Card emperor = findCardWithName(game, "Emperor of Bones");
+        AssertJUnit.assertEquals(0, emperor.getCounters(forge.game.card.CounterEnumType.P1P1));
+    }
+
+    @Test
+    public void testPestInfestationForTokensWithNoTargets() {
+        Game game = aiMain1(lands("Forest", 6), new String[] {"Pest Infestation"}, new String[0]);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertTrue("made pests", game.getPlayers().get(1).getCreaturesInPlay().size() >= 4);
+    }
+
+    /** Plunderer's upkeep: returns whether the AI made a Treasure. */
+    private boolean plundererMakesTreasure(String[] aiBattlefield, String[] aiHand, int oppLife, int turn) {
+        Game game = initAndCreateGame();
+        Player opp = game.getPlayers().get(0);
+        Player ai = game.getPlayers().get(1);
+        opp.setLife(oppLife, null);
+        addCard("Generous Plunderer", ai).setSickness(false);
+        for (String c : aiBattlefield) {
+            addCard(c, ai).setSickness(false);
+        }
+        for (String c : aiHand) {
+            addCardToZone(c, ai, ZoneType.Hand);
+        }
+        fillLibrary(ai, 10);
+        game.getPhaseHandler().devModeSet(PhaseType.UNTAP, ai);
+        try {
+            java.lang.reflect.Field f = forge.game.phase.PhaseHandler.class.getDeclaredField("turn");
+            f.setAccessible(true);
+            f.setInt(game.getPhaseHandler(), turn);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+        playUntilPhase(game, PhaseType.MAIN1);
+        return ai.getCardsIn(ZoneType.Battlefield).stream().anyMatch(c -> c.getType().hasSubtype("Treasure"));
+    }
+
+    @Test
+    public void testGenerousPlundererTreasureForLethal() {
+        // Plunderer 2/2 menace + Bears 2, plus 1 for their new Treasure = 5
+        AssertJUnit.assertTrue(plundererMakesTreasure(new String[] {"Grizzly Bears"}, new String[0], 5, 3));
+    }
+
+    @Test
+    public void testGenerousPlundererTreasureToCastASpell() {
+        AssertJUnit.assertTrue(plundererMakesTreasure(new String[] {"Mountain"}, new String[] {"Grizzly Bears"}, 20, 3));
+    }
+
+    @Test
+    public void testGenerousPlundererTreasureLateInTheGame() {
+        AssertJUnit.assertTrue(plundererMakesTreasure(new String[0], new String[0], 20, 14));
+    }
+
+    @Test
+    public void testGenerousPlundererNoTreasureOtherwise() {
+        AssertJUnit.assertFalse(plundererMakesTreasure(new String[] {"Mountain"}, new String[] {"Shock"}, 20, 3));
+    }
 }

@@ -12,6 +12,17 @@ public class RevealHandAi extends RevealAiBase {
      */
     @Override
     protected AiAbilityDecision checkApiLogic(final Player ai, final SpellAbility sa) {
+        // a cantrip (Gitaxian Probe) is worth casting for the card even into an empty hand
+        final boolean cantrip = sa.getSubAbility() != null && sa.getSubAbility().getApi() == forge.game.ability.ApiType.Draw;
+        if (cantrip && sa.usesTargeting()) {
+            sa.resetTargets();
+            final forge.game.player.PlayerCollection opps =
+                    ai.getOpponents().filter(forge.game.player.PlayerPredicates.isTargetableBy(sa));
+            if (!opps.isEmpty()) {
+                sa.getTargets().add(opps.max(forge.game.player.PlayerPredicates.compareByZoneSize(forge.game.zone.ZoneType.Hand)));
+                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+            }
+        }
         if (!revealHandTargetAI(ai, sa, false)) {
             return new AiAbilityDecision(0, AiPlayDecision.TargetingFailed);
         }

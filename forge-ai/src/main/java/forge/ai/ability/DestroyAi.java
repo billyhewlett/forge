@@ -138,6 +138,9 @@ public class DestroyAi extends SpellAbilityAi {
         final Card source = sa.getHostCard();
         final boolean noRegen = sa.hasParam("NoRegen");
         final String logic = sa.getParam("AILogic");
+        if ("PestInfestation".equals(logic)) {
+            return SpecialCardAi.PestInfestation.consider(ai, sa);
+        }
 
         CardCollection list;
 

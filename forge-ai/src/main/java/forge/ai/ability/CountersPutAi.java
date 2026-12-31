@@ -336,6 +336,11 @@ public class CountersPutAi extends CountersAi {
         if (sa.hasParam("Adapt") && source.getCounters(CounterEnumType.P1P1) > 0) {
             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
         }
+        if ("NeedsExiledCreature".equals(logic) && source.getGame().getCardsIn(ZoneType.Exile).stream()
+                .noneMatch(c -> c.isCreature() && source.equals(c.getExiledWith()))) {
+            // Emperor of Bones: adapting is for the creature it exiled; with none, the mana is better spent elsewhere
+            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+        }
 
         if ("Fight".equals(logic) || "PowerDmg".equals(logic)) {
             int nPump = 0;

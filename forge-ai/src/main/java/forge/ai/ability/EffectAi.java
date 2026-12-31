@@ -200,6 +200,23 @@ public class EffectAi extends SpellAbilityAi {
                 if (!phase.isPlayerTurn(ai)) {
                     return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
                 }
+                if (sa.usesTargeting() && sa.getTargetRestrictions().canTgtPlayer()) {
+                    // "creatures target player controls can't block" (Headliner Scarlett, a haste attacker itself):
+                    // always the opponent with the most creatures, never ourselves
+                    sa.resetTargets();
+                    Player best = null;
+                    for (final Player opp : ai.getOpponents()) {
+                        if (sa.canTarget(opp) && (best == null
+                                || opp.getCreaturesInPlay().size() > best.getCreaturesInPlay().size())) {
+                            best = opp;
+                        }
+                    }
+                    if (best == null) {
+                        return new AiAbilityDecision(0, AiPlayDecision.TargetingFailed);
+                    }
+                    sa.getTargets().add(best);
+                    return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+                }
 
                 boolean shouldPlay = false;
 

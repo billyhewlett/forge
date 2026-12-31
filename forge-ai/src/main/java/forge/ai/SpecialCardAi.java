@@ -441,6 +441,82 @@ public class SpecialCardAi {
         }
     }
 
+    // Pest Infestation: destroy up to X artifacts/enchantments, then make 2X Pests
+    public static class PestInfestation {
+        public static AiAbilityDecision consider(final Player ai, final SpellAbility sa) {
+            final int x = ComputerUtilCost.setMaxXValue(sa, ai, sa.isTrigger());
+            if (x <= 0) {
+                return new AiAbilityDecision(0, AiPlayDecision.CantAffordX);
+            }
+            sa.resetTargets();
+            final List<Card> targets = new ArrayList<>(CardLists.filter(
+                    CardLists.getTargetableCards(ai.getOpponents().getCardsIn(ZoneType.Battlefield), sa),
+                    c -> !c.hasKeyword(Keyword.INDESTRUCTIBLE)));
+            targets.sort(Comparator.comparingInt((Card c) -> c.isToken() ? 0 : 1).reversed()
+                    .thenComparing(Comparator.comparingInt((Card c) -> c.getCMC()).reversed()));
+            for (Card c : targets) {
+                if (sa.getTargets().size() >= x || !sa.canAddMoreTarget()) {
+                    break;
+                }
+                sa.getTargets().add(c);
+            }
+            if (sa.getTargets().isEmpty()) {
+                // nothing to destroy: still worth it for the Pests once X is at least 2 (five mana), after combat
+                if (x < 2 || !ai.getGame().getPhaseHandler().is(PhaseType.MAIN2, ai)) {
+                    return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
+                }
+            }
+            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+        }
+    }
+
+    // Generous Plunderer: "you may create a Treasure; when you do, target opponent creates a tapped Treasure"
+    public static class GenerousPlunderer {
+        /** From this turn on a Treasure each hardly matters any more. */
+        private static final int LATE_TURN = 12;
+
+        public static AiAbilityDecision consider(final Player ai, final SpellAbility sa) {
+            final Game game = ai.getGame();
+            // 1. their extra artifact makes an all-out attack lethal (each Plunderer deals damage per artifact they have)
+            for (final Player opp : ai.getOpponents()) {
+                if (attackDamage(ai, opp, 1) >= opp.getLife() && opp.canLoseLife()) {
+                    return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+                }
+            }
+            // 2. our Treasure lets us cast something this turn that we couldn't otherwise
+            int mana = ComputerUtilMana.getAvailableManaEstimate(ai, false);
+            final CardCollectionView hand = ai.getCardsIn(ZoneType.Hand);
+            if (ai.getLandsPlayedThisTurn() == 0 && hand.anyMatch(c -> c.isLand())) {
+                mana++;
+            }
+            final int manaNow = mana;
+            if (hand.anyMatch(c -> !c.isLand() && c.getCMC() == manaNow + 1)) { // one more mana is exactly what it needs
+                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+            }
+            // 3. late in the game a Treasure for each of us doesn't change much, and the Plunderer hits harder
+            if (game.getPhaseHandler().getTurn() >= LATE_TURN) {
+                return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+            }
+            return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+        }
+
+        /** Damage if everything that can attack this turn does, unblocked, with `extraArtifacts` more for them. */
+        private static int attackDamage(final Player ai, final Player opp, final int extraArtifacts) {
+            final int artifacts = CardLists.filter(opp.getCardsIn(ZoneType.Battlefield), c -> c.isArtifact()).size() + extraArtifacts;
+            int total = 0;
+            for (final Card c : ai.getCreaturesInPlay()) {
+                if (!CombatUtil.canAttack(c, opp) || (c.isSick() && !c.hasKeyword(Keyword.HASTE))) {
+                    continue;
+                }
+                total += ComputerUtilCombat.damageIfUnblocked(c, opp, null, false);
+                if ("Generous Plunderer".equals(c.getName())) {
+                    total += artifacts;
+                }
+            }
+            return total;
+        }
+    }
+
     // Chain of Acid
     public static class ChainOfAcid {
         public static AiAbilityDecision consider(final Player ai, final SpellAbility sa) {
