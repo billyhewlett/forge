@@ -23,10 +23,8 @@ import forge.deck.DeckGroup;
 import forge.deck.DeckSection;
 import forge.game.GameType;
 import forge.gamemodes.limited.BoosterDraft;
-import forge.gamemodes.limited.CommanderDraftUtil;
 import forge.gamemodes.limited.IBoosterDraft;
 import forge.gamemodes.limited.IDraftLog;
-import forge.gamemodes.limited.LimitedPlayer;
 import forge.gui.framework.DragCell;
 import forge.gui.framework.FScreen;
 import forge.item.PaperCard;
@@ -40,6 +38,7 @@ import forge.screens.match.controllers.CDetailPicture;
 import forge.toolbox.FOptionPane;
 import forge.util.ItemPool;
 import forge.util.Localizer;
+import forge.util.storage.IStorage;
 
 import java.util.HashSet;
 import java.util.Map.Entry;
@@ -240,40 +239,23 @@ public class CEditorDraftingProcess extends ACEditorBase<PaperCard, DeckGroup> i
         } while(s == null || s.isEmpty());
 
         // Construct computer's decks and save draft
-        final Deck[] computer = this.boosterDraft.getComputerDecks();
-        final LimitedPlayer[] players = this.boosterDraft.getOpposingPlayers();
+        final DeckGroup finishedDraft = ((BoosterDraft) boosterDraft).toDeckGroup(s);
 
-        for(int i = 0; i < computer.length; i++) {
-            Deck deck = computer[i];
-            LimitedPlayer player = players[i];
-
-            deck.setDraftNotes(player.getSerializedDraftNotes());
+        final IStorage<DeckGroup> drafts = FModel.getDecks().getDraft();
+        // A replaced draft's folder can hold more than the new one writes over
+        if (drafts.contains(s)) {
+            drafts.delete(s);
         }
-
-        // Assigned noted stuff to deck from LimitedPlayer
-        final DeckGroup finishedDraft = new DeckGroup(s);
-        final LimitedPlayer player = this.boosterDraft.getHumanPlayer();
-
-        Deck humanDeck = (Deck) player.getDeck().copyTo(s);
-
-        humanDeck.setDraftNotes(player.getSerializedDraftNotes());
-        if (((BoosterDraft) boosterDraft).isCommanderDraft()) {
-            CommanderDraftUtil.markCommanderDraftDeck(humanDeck);
-        }
+        final Deck humanDeck = finishedDraft.getHumanDeck();
         if (boosterDraft.getCubeName() != null) {
             humanDeck.getDraftNotes().put("cube", boosterDraft.getCubeName());
         }
-        if (boosterDraft instanceof BoosterDraft && !finishedDraft.getName().contains("|")) { // "|" separates draft notes
+        if (!finishedDraft.getName().contains("|")) { // "|" separates draft notes
             // which recording belongs to this draft, so it can be redrafted even if the deck is renamed
             humanDeck.getDraftNotes().put("replay", finishedDraft.getName());
         }
-        finishedDraft.setHumanDeck(humanDeck);
-        finishedDraft.addAiDecks(computer);
-
-        if (boosterDraft instanceof BoosterDraft bd) {
-            bd.getRecord().save(finishedDraft.getName()); // lets the draft be replayed
-        }
-        FModel.getDecks().getDraft().add(finishedDraft);
+        ((BoosterDraft) boosterDraft).getRecord().save(finishedDraft.getName()); // lets the draft be replayed
+        drafts.add(finishedDraft);
 
         saved = true;
 
