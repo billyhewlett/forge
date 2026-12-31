@@ -803,12 +803,25 @@ public class AiBlockController {
                     // enough and the new one would suck some of the damage
                     if (ComputerUtilCombat.getAttack(attacker) > ComputerUtilCombat.totalShieldDamage(attacker, combat.getBlockers(attacker))
                             && ComputerUtilCombat.shieldDamage(attacker, blocker) > 0
-                            && CombatUtil.canBlock(attacker, blocker, combat) && ComputerUtilCombat.lifeInDanger(ai, combat)) {
+                            && CombatUtil.canBlock(attacker, blocker, combat) && stillNeedsTrampleBlocker(attacker, combat)) {
                         combat.addBlocker(attacker, blocker);
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Whether another chump blocker is needed against this trampler. Against infect (Blightsteel Colossus) poison is
+     * permanent and 9 is as alive as 0, so only as many blockers as keep us below the poison that loses: each extra
+     * one is a creature lost for nothing.
+     */
+    private boolean stillNeedsTrampleBlocker(final Card attacker, final Combat combat) {
+        if (attacker.hasKeyword(Keyword.INFECT)) {
+            return ComputerUtilCombat.resultingPoison(ai, combat) >= ai.getGame().getRules().getPoisonCountersToLose()
+                    || ComputerUtilCombat.lifeInSeriousDanger(ai, combat);
+        }
+        return ComputerUtilCombat.lifeInDanger(ai, combat);
     }
 
     /** Support blockers not destroying the attacker with more blockers to try to kill the attacker */

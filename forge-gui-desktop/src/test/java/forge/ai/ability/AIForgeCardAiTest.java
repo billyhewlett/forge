@@ -294,4 +294,151 @@ public class AIForgeCardAiTest extends AITest {
 
         AssertJUnit.assertFalse(SpecialCardAi.BroadsideBombardiers.consider(ai, boast(bombardiers, ai)).willingToPlay());
     }
+
+    // ---------------- Toxic Deluge / Fire Covenant (pay X life) ----------------
+
+    /** AI's main phase 1 with the given hand card and lands; plays until combat; returns the game. */
+    private Game castInMain1(String spell, String[] lands, String[] aiCreatures, String[] oppCreatures, int aiLife) {
+        Game game = initAndCreateGame();
+        Player human = game.getPlayers().get(0);
+        Player ai = game.getPlayers().get(1);
+        ai.setLife(aiLife, null);
+        for (String l : lands) {
+            addCard(l, ai);
+        }
+        for (String c : aiCreatures) {
+            addCard(c, ai).setSickness(false);
+        }
+        for (String c : oppCreatures) {
+            addCard(c, human);
+        }
+        addCardToZone(spell, ai, ZoneType.Hand);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        game.getAction().checkStateEffects(true);
+        playUntilPhase(game, PhaseType.COMBAT_BEGIN);
+        return game;
+    }
+
+    private static final String[] SWAMPS = {"Swamp", "Swamp", "Swamp"};
+
+    @Test
+    public void testToxicDelugeWipesTwoCreaturesPayingJustEnough() {
+        Game game = castInMain1("Toxic Deluge", SWAMPS, new String[0],
+                new String[] {"Grizzly Bears", "Grizzly Bears"}, 20);
+        Player ai = game.getPlayers().get(1);
+        AssertJUnit.assertEquals(0, game.getPlayers().get(0).getCreaturesInPlay().size());
+        AssertJUnit.assertEquals("paid X = 2", 18, ai.getLife());
+    }
+
+    @Test
+    public void testToxicDelugeNotOnOneSmallCreature() {
+        Game game = castInMain1("Toxic Deluge", SWAMPS, new String[0], new String[] {"Grizzly Bears"}, 20);
+        AssertJUnit.assertEquals(1, game.getPlayers().get(0).getCreaturesInPlay().size());
+        AssertJUnit.assertEquals(1, game.getPlayers().get(1).getCardsIn(ZoneType.Hand).size());
+    }
+
+    @Test
+    public void testToxicDelugeOnOneSmallCreatureAtLowLife() {
+        Game game = castInMain1("Toxic Deluge", SWAMPS, new String[0], new String[] {"Grizzly Bears"}, 6);
+        AssertJUnit.assertEquals(0, game.getPlayers().get(0).getCreaturesInPlay().size());
+    }
+
+    @Test
+    public void testToxicDelugeDoesntWipeOurOwnBiggerBoard() {
+        Game game = castInMain1("Toxic Deluge", SWAMPS, new String[] {"Grizzly Bears", "Grizzly Bears", "Grizzly Bears"},
+                new String[] {"Grizzly Bears", "Grizzly Bears"}, 20);
+        AssertJUnit.assertEquals(3, game.getPlayers().get(1).getCreaturesInPlay().size());
+    }
+
+    @Test
+    public void testFireCovenantSplitsDamageToKillTwo() {
+        Game game = castInMain1("Fire Covenant", new String[] {"Swamp", "Mountain", "Mountain"}, new String[0],
+                new String[] {"Grizzly Bears", "Llanowar Elves"}, 20);
+        AssertJUnit.assertEquals(0, game.getPlayers().get(0).getCreaturesInPlay().size());
+        AssertJUnit.assertEquals("paid X = 2 + 1", 17, game.getPlayers().get(1).getLife());
+    }
+
+    @Test
+    public void testFireCovenantNotOnOneSmallCreature() {
+        Game game = castInMain1("Fire Covenant", new String[] {"Swamp", "Mountain", "Mountain"}, new String[0],
+                new String[] {"Llanowar Elves"}, 20);
+        AssertJUnit.assertEquals(1, game.getPlayers().get(0).getCreaturesInPlay().size());
+    }
+
+    // ---------------- The One Ring ----------------
+
+    @Test
+    public void testOneRingIsCast() {
+        Game game = castInMain1("The One Ring", new String[] {"Island", "Island", "Island", "Island"}, new String[0],
+                new String[0], 20);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "The One Ring", ZoneType.Battlefield));
+    }
+
+    // ---------------- Mox Poison ----------------
+
+    private Game moxPoisonGame(int poison, boolean withIsland) {
+        Game game = initAndCreateGame();
+        Player ai = game.getPlayers().get(1);
+        ai.setPoisonCounters(poison, game.getPlayers().get(0));
+        addCard("Mox Poison", ai);
+        if (withIsland) {
+            addCard("Island", ai);
+        }
+        addCardToZone(withIsland ? "Fugitive Wizard" : "Savannah Lions", ai, ZoneType.Hand);
+        game.getPhaseHandler().devModeSet(PhaseType.MAIN1, ai);
+        game.getAction().checkStateEffects(true);
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        return game;
+    }
+
+    @Test
+    public void testMoxPoisonNeverGivesTheTenthPoison() {
+        Game game = moxPoisonGame(8, false);
+        Player ai = game.getPlayers().get(1);
+        AssertJUnit.assertFalse(game.isGameOver());
+        AssertJUnit.assertEquals(8, ai.getPoisonCounters());
+        AssertJUnit.assertEquals(0, countCardsWithName(game, "Savannah Lions", ZoneType.Battlefield));
+    }
+
+    @Test
+    public void testMoxPoisonUsedAfterOtherSources() {
+        Game game = moxPoisonGame(0, true);
+        Player ai = game.getPlayers().get(1);
+        // a blue one-drop is paid with the Island, not the Mox
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Fugitive Wizard", ZoneType.Battlefield));
+        AssertJUnit.assertEquals(0, ai.getPoisonCounters());
+    }
+
+    // ---------------- Blocking Blightsteel Colossus (11/11 trample infect) ----------------
+
+    /** The AI (with `poison` poison and `bears` untapped 2/2s) blocks an attacking Blightsteel; returns its blockers. */
+    private int blightsteelBlockers(int poison, int bears) {
+        Game game = initAndCreateGame();
+        Player opp = game.getPlayers().get(0);
+        Player ai = game.getPlayers().get(1);
+        ai.setPoisonCounters(poison, opp);
+        Card colossus = addCard("Blightsteel Colossus", opp);
+        colossus.setSickness(false);
+        for (int i = 0; i < bears; i++) {
+            addCard("Grizzly Bears", ai).setSickness(false);
+        }
+        game.getPhaseHandler().devModeSet(PhaseType.COMBAT_DECLARE_ATTACKERS, opp);
+        forge.game.combat.Combat combat = new forge.game.combat.Combat(opp);
+        combat.addAttacker(colossus, ai);
+        new forge.ai.AiBlockController(ai, false).assignBlockersForCombat(combat);
+        return combat.getBlockers(colossus).size();
+    }
+
+    @Test
+    public void testBlightsteelChumpedByOneBearAtNoPoison() {
+        // 11 infect - 2 absorbed = 9 poison: alive, and only one creature lost
+        AssertJUnit.assertEquals(1, blightsteelBlockers(0, 5));
+    }
+
+    @Test
+    public void testBlightsteelBlockedByJustEnoughAtFivePoison() {
+        // at 5 poison, 4 more is the most we can take: blockers must soak 7, so four 2/2s
+        AssertJUnit.assertEquals(4, blightsteelBlockers(5, 6));
+    }
 }

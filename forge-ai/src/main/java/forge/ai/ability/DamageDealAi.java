@@ -99,6 +99,9 @@ public class DamageDealAi extends DamageAiBase {
 
     @Override
     protected AiAbilityDecision canPlay(Player ai, SpellAbility sa) {
+        if ("FireCovenant".equals(sa.getParam("AILogic"))) {
+            return SpecialCardAi.FireCovenant.consider(ai, sa);
+        }
         final Cost abCost = sa.getPayCosts();
         final Card source = sa.getHostCard();
         final String sourceName = ComputerUtilAbility.getAbilitySourceName(sa);

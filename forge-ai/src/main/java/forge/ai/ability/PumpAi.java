@@ -631,7 +631,8 @@ public class PumpAi extends PumpAiBase {
         }
 
         if (!sa.usesTargeting()) {
-            if (mandatory) {
+            // a pump of yourself (The One Ring's "you gain protection from everything") is never a bad side effect
+            if (mandatory || (!sa.isCurse() && "You".equals(sa.getParam("Defined")))) {
                 return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
             }
             return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);

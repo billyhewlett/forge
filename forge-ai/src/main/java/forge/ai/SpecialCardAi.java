@@ -304,6 +304,143 @@ public class SpecialCardAi {
         }
     }
 
+    /** Most life the AI will pay for an "X life" cost without putting itself in danger. */
+    private static int lifeBudget(final Player ai, final int cap) {
+        if (ai.getLife() <= LOW_LIFE) {
+            // already under pressure: removing their creatures saves more life than it costs; keep 3
+            return Math.max(Math.min(cap, ai.getLife() - 3), 0);
+        }
+        int x = Math.min(cap, ai.getLife() - 1);
+        while (x > 0 && ComputerUtil.aiLifeInDanger(ai, false, x)) {
+            x--;
+        }
+        return Math.max(x, 0);
+    }
+
+    /** Value of a creature for sweeper / removal math (tokens a bit less: nothing to recast). */
+    private static int sweepValue(final Card c) {
+        return ComputerUtilCard.evaluateCreature(c) - (c.isToken() ? 30 : 0);
+    }
+
+    /**
+     * Sweeper rule: one small creature isn't worth the card unless we're under pressure. Fine when it kills two or
+     * more, or one big threat, or when our life is low.
+     */
+    private static boolean worthASweeper(final Player ai, final int killed, final int value) {
+        return killed >= 2 || value >= BIG_THREAT || ai.getLife() <= LOW_LIFE;
+    }
+    private static final int BIG_THREAT = 230; // about a 4/4 with an ability
+    private static final int LOW_LIFE = 7;
+
+    private static int minGain(final Player ai) {
+        return ai.getLife() <= LOW_LIFE ? 50 : 150;
+    }
+
+    // Toxic Deluge: pay X life, all creatures get -X/-X
+    public static class ToxicDeluge {
+        private static final int LIFE_WEIGHT = 12; // value of one point of life
+
+        public static AiAbilityDecision consider(final Player ai, final SpellAbility sa) {
+            final CardCollection mine = ai.getCreaturesInPlay();
+            final CardCollection theirs = ai.getOpponents().getCreaturesInPlay();
+            if (theirs.isEmpty()) {
+                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+            }
+            int maxT = 0;
+            for (Card c : theirs) {
+                maxT = Math.max(maxT, c.getNetToughness());
+            }
+            final int budget = lifeBudget(ai, maxT);
+            int bestX = 0;
+            int bestGain = minGain(ai);
+            for (int x = 1; x <= budget; x++) {
+                int theirValue = 0;
+                int ourValue = 0;
+                int killed = 0;
+                for (Card c : theirs) {
+                    if (c.getNetToughness() <= x) {
+                        theirValue += sweepValue(c);
+                        killed++;
+                    }
+                }
+                for (Card c : mine) {
+                    if (c.getNetToughness() <= x) {
+                        ourValue += sweepValue(c);
+                    }
+                }
+                final int gain = theirValue - ourValue - x * LIFE_WEIGHT;
+                // a wrath: clearly more of theirs than ours, and not on one weak creature
+                if (killed > 0 && gain > bestGain && ourValue * 2 <= theirValue
+                        && worthASweeper(ai, killed, theirValue)) {
+                    bestGain = gain;
+                    bestX = x;
+                }
+            }
+            if (bestX == 0) {
+                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+            }
+            sa.setXManaCostPaid(bestX);
+            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+        }
+    }
+
+    // Fire Covenant: pay X life, X damage divided among any number of target creatures
+    public static class FireCovenant {
+        private static final int LIFE_WEIGHT = 12;
+
+        public static AiAbilityDecision consider(final Player ai, final SpellAbility sa) {
+            final Card source = sa.getHostCard();
+            final Game game = ai.getGame();
+            final PhaseHandler ph = game.getPhaseHandler();
+            if (!game.getStack().isEmpty()) {
+                return new AiAbilityDecision(0, AiPlayDecision.StackNotEmpty);
+            }
+            // an instant: on the opponent's turn kill attackers or wait for the end step;
+            // on our own turn, clear blockers before combat (or whatever is left after it)
+            final boolean oppAttacking = !ph.isPlayerTurn(ai) && ph.is(PhaseType.COMBAT_DECLARE_ATTACKERS)
+                    && game.getCombat() != null;
+            final boolean oppEnd = !ph.isPlayerTurn(ai) && ph.is(PhaseType.END_OF_TURN);
+            final boolean ourMain = ph.isPlayerTurn(ai) && ph.getPhase().isMain();
+            if (!oppAttacking && !oppEnd && !ourMain) {
+                return new AiAbilityDecision(0, AiPlayDecision.AnotherTime);
+            }
+            CardCollection targets = CardLists.filter(ai.getOpponents().getCreaturesInPlay(),
+                    c -> sa.canTarget(c) && !c.hasKeyword(Keyword.INDESTRUCTIBLE));
+            final Combat combat = oppAttacking ? game.getCombat() : null;
+            final int budget = lifeBudget(ai, 1000);
+            // attackers first when they're attacking us, then most value per point of damage
+            final List<Card> order = new ArrayList<>(targets);
+            order.sort(Comparator.comparingInt((Card c) -> combat != null && combat.isAttacking(c) ? 0 : 1)
+                    .thenComparingDouble((Card c) -> {
+                final int need = ComputerUtilCombat.getEnoughDamageToKill(c, budget, source, false);
+                return -(double) sweepValue(c) / Math.max(need, 1);
+                    }));
+            final Map<Card, Integer> plan = new LinkedHashMap<>();
+            int x = 0;
+            int value = 0;
+            for (Card c : order) {
+                final int need = ComputerUtilCombat.getEnoughDamageToKill(c, budget - x, source, false);
+                if (need <= 0 || need > budget - x
+                        || ComputerUtilCombat.predictDamageTo(c, need, source, false) < ComputerUtilCombat.getDamageToKill(c, false)) {
+                    continue;
+                }
+                plan.put(c, need);
+                x += need;
+                value += sweepValue(c);
+            }
+            if (plan.isEmpty() || value - x * LIFE_WEIGHT < minGain(ai) || !worthASweeper(ai, plan.size(), value)) {
+                return new AiAbilityDecision(0, AiPlayDecision.CantPlayAi);
+            }
+            sa.resetTargets();
+            for (Map.Entry<Card, Integer> e : plan.entrySet()) {
+                sa.getTargets().add(e.getKey());
+                sa.addDividedAllocation(e.getKey(), e.getValue());
+            }
+            sa.setXManaCostPaid(x);
+            return new AiAbilityDecision(100, AiPlayDecision.WillPlay);
+        }
+    }
+
     // Chain of Acid
     public static class ChainOfAcid {
         public static AiAbilityDecision consider(final Player ai, final SpellAbility sa) {

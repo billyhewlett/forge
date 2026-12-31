@@ -2298,6 +2298,19 @@ public class ComputerUtilMana {
         return tapDamage(ai, ma.getHostCard(), sources) + ownTapDamage(ai, ma);
     }
 
+    /** Poison counters its controller gets for tapping this card for mana (Mox Poison), the most of its mana abilities. */
+    private static int selfPoisonOnTap(final Card card) {
+        int most = 0;
+        for (final SpellAbility ma : card.getManaAbilities()) {
+            for (SpellAbility sub = ma.getSubAbility(); sub != null; sub = sub.getSubAbility()) {
+                if (sub.getApi() == ApiType.Poison && "You".equals(sub.getParam("Defined"))) {
+                    most = Math.max(most, AbilityUtils.calculateAmount(card, sub.getParamOrDefault("Num", "1"), sub));
+                }
+            }
+        }
+        return most;
+    }
+
     /** The damage to the controller that the mana ability itself deals: its own sub-abilities and the Taps triggers of its host. */
     private static int ownTapDamage(final Player ai, final SpellAbility ma) {
         final Card host = ma.getHostCard();
@@ -2466,6 +2479,16 @@ public class ComputerUtilMana {
                 if (dealsLethalOnTap) {
                     continue;
                 }
+            }
+
+            // Mox Poison: never tap it for the tenth poison counter, and otherwise use it after the other sources
+            final int poison = selfPoisonOnTap(card);
+            if (poison > 0) {
+                if (ai.getPoisonCounters() + poison >= 10) {
+                    continue;
+                }
+                otherManaSources.add(card);
+                continue;
             }
 
             // Manabarbs and its kin: a land that hurts is used last (and only as far as the life goes, below)

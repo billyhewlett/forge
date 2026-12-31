@@ -52,6 +52,9 @@ public class PumpAllAi extends PumpAiBase {
         final Cost abCost = sa.getPayCosts();
         final String logic = sa.getParamOrDefault("AILogic", "");
 
+        if (logic.equals("ToxicDeluge")) {
+            return SpecialCardAi.ToxicDeluge.consider(ai, sa);
+        }
         if (logic.equals("UntapCombatTrick")) {
             PhaseHandler ph = ai.getGame().getPhaseHandler();
             if (!(ph.is(PhaseType.COMBAT_DECLARE_BLOCKERS, ai)
