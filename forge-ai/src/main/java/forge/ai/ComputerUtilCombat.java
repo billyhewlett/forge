@@ -959,6 +959,48 @@ public class ComputerUtilCombat {
      *            a {@link forge.game.card.Card} object.
      * @return a int.
      */
+    /**
+     * How many times a pump ability can be used in this combat: once, unless all it costs is discarding a card
+     * (Psychic Frog), which its controller can do once for every card in hand.
+     */
+    public static int repeatablePumps(final SpellAbility ability, final Player controller) {
+        final forge.game.cost.Cost cost = ability.getPayCosts();
+        if (cost == null || cost.hasTapCost() || cost.hasManaCost() || cost.getCostParts().size() != 1
+                || !(cost.getCostParts().get(0) instanceof forge.game.cost.CostDiscard)
+                || ability.getRestrictions().getLimitToCheck() != null) {
+            return 1;
+        }
+        return Math.max(1, controller.getCardsIn(ZoneType.Hand).size());
+    }
+
+    /**
+     * Toughness its controller can add in response for no mana (Psychic Frog: discard a card, +1/+1 counter, once per card
+     * in hand). Burn that doesn't beat it only makes them discard.
+     */
+    public static int freeToughnessInResponse(final Card c) {
+        final Player controller = c.getController();
+        int bonus = 0;
+        for (final SpellAbility ability : c.getSpellAbilities()) {
+            if (!ability.isActivatedAbility() || repeatablePumps(ability, controller) <= 1
+                    || ability.hasParam("SorcerySpeed") || ability.hasParam("ActivationPhases")) {
+                continue;
+            }
+            int t = 0;
+            if (ability.getApi() == ApiType.PutCounter && "P1P1".equals(ability.getParam("CounterType"))) {
+                t = AbilityUtils.calculateAmount(c, ability.getParamOrDefault("CounterNum", "1"), ability);
+            } else if (ability.getApi() == ApiType.Pump && ability.hasParam("NumDef") && !ability.usesTargeting()) {
+                t = AbilityUtils.calculateAmount(c, ability.getParam("NumDef"), ability);
+            }
+            if (t > 0) {
+                ability.setActivatingPlayer(controller);
+                if (ComputerUtilCost.canPayCost(ability, controller, false)) {
+                    bonus += t * repeatablePumps(ability, controller);
+                }
+            }
+        }
+        return bonus;
+    }
+
     public static int predictPowerBonusOfBlocker(final Card attacker, final Card blocker, boolean withoutAbilities) {
         int power = 0;
 
@@ -1080,7 +1122,7 @@ public class ComputerUtilCombat {
             }
 
             if (pBonus > 0 && ComputerUtilCost.canPayCost(ability, blocker.getController(), false)) {
-                power += pBonus;
+                power += pBonus * repeatablePumps(ability, blocker.getController());
             }
         }
 
@@ -1208,7 +1250,7 @@ public class ComputerUtilCombat {
             }
 
             if (tBonus > 0 && ComputerUtilCost.canPayCost(ability, blocker.getController(), false)) {
-                toughness += tBonus;
+                toughness += tBonus * repeatablePumps(ability, blocker.getController());
             }
         }
         return toughness;
@@ -1419,7 +1461,7 @@ public class ComputerUtilCombat {
             }
 
             if (pBonus > 0 && ComputerUtilCost.canPayCost(ability, attacker.getController(), false)) {
-                power += pBonus;
+                power += pBonus * repeatablePumps(ability, attacker.getController());
             }
         }
         return power;
@@ -1646,7 +1688,7 @@ public class ComputerUtilCombat {
             }
 
             if (tBonus > 0 && ComputerUtilCost.canPayCost(ability, attacker.getController(), false)) {
-                toughness += tBonus;
+                toughness += tBonus * repeatablePumps(ability, attacker.getController());
             }
         }
         return toughness;

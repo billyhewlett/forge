@@ -649,6 +649,53 @@ public class AiBlockController {
     }
 
     // Chump Blocks (should only be made if life is in danger)
+    /** Most a blocker may be worth to be thrown away to stop a card: about a 1/1 or 2/2 with nothing else to it. */
+    private static final int CARD_DRAW_CHUMP_VALUE = 165;
+
+    /**
+     * An unblocked attacker that draws its controller a card when it connects (Psychic Frog): a cheap creature in front
+     * of it costs less than the card they'd draw, so block with the least valuable one even when life isn't in danger.
+     */
+    private void makeChumpBlocksAgainstCardDraw(final Combat combat) {
+        for (final Card attacker : new ArrayList<>(attackersLeft)) {
+            if (!combat.getBlockers(attacker).isEmpty() || !drawsOnCombatDamage(attacker)
+                    || !(combat.getDefenderByAttacker(attacker) instanceof Player)) {
+                continue;
+            }
+            Card cheapest = null;
+            for (final Card b : getPossibleBlockers(combat, attacker, blockersLeft, false)) {
+                if (!CombatUtil.canBlock(attacker, b, combat)
+                        || ComputerUtilCard.evaluateCreature(b) > CARD_DRAW_CHUMP_VALUE) {
+                    continue;
+                }
+                if (cheapest == null || ComputerUtilCard.evaluateCreature(b) < ComputerUtilCard.evaluateCreature(cheapest)) {
+                    cheapest = b;
+                }
+            }
+            if (cheapest != null) {
+                combat.addBlocker(attacker, cheapest);
+                blockersLeft.remove(cheapest);
+                attackersLeft.remove(attacker);
+            }
+        }
+    }
+
+    /** "Whenever this deals combat damage to a player, draw a card" on the attacker's controller's side. */
+    private static boolean drawsOnCombatDamage(final Card attacker) {
+        for (final forge.game.trigger.Trigger tr : attacker.getTriggers()) {
+            if (tr.getMode() != TriggerType.DamageDone || !"True".equals(tr.getParam("CombatDamage"))
+                    || !tr.getParamOrDefault("ValidSource", "").contains("Self")) {
+                continue;
+            }
+            final SpellAbility exec = tr.ensureAbility();
+            if (exec != null && exec.getApi() == ApiType.Draw
+                    && "You".equals(exec.getParamOrDefault("Defined", "You"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void makeChumpBlocks(final Combat combat) {
         List<Card> currentAttackers = new ArrayList<>(attackersLeft);
 
@@ -1251,6 +1298,7 @@ public class AiBlockController {
         // unless life is low enough to be more worried about saving preserving the life total
         if (ai.getController().isAI()) {
             makeChumpBlocksToSavePW(combat);
+            makeChumpBlocksAgainstCardDraw(combat);
         }
 
         // if there are still blockers left, see if it's possible to block Menace creatures with

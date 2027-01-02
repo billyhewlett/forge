@@ -366,7 +366,8 @@ public class DamageDealAi extends DamageAiBase {
         hPlay = CardLists.filter(hPlay, c -> canActuallyDamage(c, d, source, noPrevention));
 
         CardCollection killables = CardLists.filter(hPlay, c -> c.getSVar("Targeting").equals("Dies")
-                || (ComputerUtilCombat.getEnoughDamageToKill(c, d, source, false, noPrevention) <= d)
+                || (ComputerUtilCombat.getEnoughDamageToKill(c, d, source, false, noPrevention)
+                        + ComputerUtilCombat.freeToughnessInResponse(c) <= d)
                     && !ComputerUtil.canRegenerate(ai, c)
                     && !c.hasSVar("SacMe")
                     && !ComputerUtilCard.hasActiveUndyingOrPersist(c));

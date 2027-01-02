@@ -771,4 +771,84 @@ public class AIForgeCardAiTest extends AITest {
         AssertJUnit.assertEquals("Elesh Norn not pitched", 1, countCardsWithName(game, "Elesh Norn, Grand Cenobite", ZoneType.Hand));
         AssertJUnit.assertEquals("Solitude hard cast", 1, countCardsWithName(game, "Solitude", ZoneType.Battlefield));
     }
+
+    // ---------------- Psychic Frog ----------------
+
+    /** The opponent's Psychic Frog (with `oppHand` cards in their hand) attacks; returns the AI's blockers of it. */
+    private java.util.List<String> frogBlockers(int oppHand, String... aiCreatures) {
+        Game game = initAndCreateGame();
+        Player opp = game.getPlayers().get(0);
+        Player ai = game.getPlayers().get(1);
+        Card frog = addCard("Psychic Frog", opp);
+        frog.setSickness(false);
+        for (int i = 0; i < oppHand; i++) {
+            addCardToZone("Island", opp, ZoneType.Hand);
+        }
+        for (String c : aiCreatures) {
+            addCard(c, ai).setSickness(false);
+        }
+        game.getPhaseHandler().devModeSet(PhaseType.COMBAT_DECLARE_ATTACKERS, opp);
+        forge.game.combat.Combat combat = new forge.game.combat.Combat(opp);
+        combat.addAttacker(frog, ai);
+        new forge.ai.AiBlockController(ai, false).assignBlockersForCombat(combat);
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (Card b : combat.getBlockers(frog)) {
+            names.add(b.getName());
+        }
+        return names;
+    }
+
+    @Test
+    public void testFrogNotBlockedByAThreeThreeIntoAFullHand() {
+        // with three cards to discard the Frog grows to 4/5 and eats the 3/3
+        AssertJUnit.assertFalse(frogBlockers(3, "Centaur Courser").contains("Centaur Courser"));
+    }
+
+    @Test
+    public void testFrogChumpedByAOneOneToStopTheDraw() {
+        AssertJUnit.assertEquals(java.util.List.of("Memnite"), frogBlockers(3, "Centaur Courser", "Memnite"));
+    }
+
+    @Test
+    public void testNoBoltOnAFrogThatCanDiscardOutOfIt() {
+        Game game = aiMain1(new String[] {"Mountain"}, new String[] {"Lightning Bolt"}, new String[] {"Psychic Frog"},
+                g -> {
+                    for (int i = 0; i < 2; i++) {
+                        addCardToZone("Island", g.getPlayers().get(0), ZoneType.Hand);
+                    }
+                });
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(0, countCardsWithName(game, "Psychic Frog", ZoneType.Graveyard));
+        AssertJUnit.assertEquals("Bolt kept", 1, countCardsWithName(game, "Lightning Bolt", ZoneType.Hand));
+    }
+
+    @Test
+    public void testBoltOnAFrogWithNothingToDiscard() {
+        Game game = aiMain1(new String[] {"Mountain"}, new String[] {"Lightning Bolt"}, new String[] {"Psychic Frog"});
+        playUntilPhase(game, PhaseType.END_OF_TURN);
+        AssertJUnit.assertEquals(1, countCardsWithName(game, "Psychic Frog", ZoneType.Graveyard));
+    }
+
+    @Test
+    public void testFrogFliesOverABlockerToDraw() {
+        Game game = aiMain1(new String[] {"Psychic Frog"}, new String[0], new String[] {"Centaur Courser"}, g -> {
+            Player ai = g.getPlayers().get(1);
+            for (int i = 0; i < 3; i++) {
+                addCardToZone("Runeclaw Bear", ai, ZoneType.Graveyard);
+            }
+        });
+        int handBefore = game.getPlayers().get(1).getCardsIn(ZoneType.Hand).size();
+        playUntilPhase(game, PhaseType.MAIN2);
+        AssertJUnit.assertEquals("hit for 1", 19, game.getPlayers().get(0).getLife());
+        AssertJUnit.assertEquals("and drew", handBefore + 1, game.getPlayers().get(1).getCardsIn(ZoneType.Hand).size());
+    }
+
+    @Test
+    public void testOwnFrogDoesntDieAttackingIntoAThreeThree() {
+        // it may attack counting on its discards, but then it has to make them
+        Game game = aiMain1(new String[] {"Psychic Frog"}, new String[] {"Island", "Island", "Island"},
+                new String[] {"Centaur Courser"});
+        playUntilPhase(game, PhaseType.MAIN2);
+        AssertJUnit.assertEquals("Frog alive", 1, countCardsWithName(game, "Psychic Frog", ZoneType.Battlefield));
+    }
 }
